@@ -6,13 +6,21 @@ import { UserInitials } from "../components/UserInitials";
 import { useUnread } from "../chat/chat";
 import { CountBadge } from "@/components/ui/count-badge";
 import { cn } from "@/lib/utils";
+import { features } from "../features";
 import { BRAND, NAV_LINKS } from "./content";
 import { buttonClass, navLinkClass } from "./parts";
 
 function AccountLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { user, logout } = useAuth();
-  const unread = useUnread(user?.role === "tenant" ? "/api/chat/unread" : null);
+  const unread = useUnread(features.tenantAccounts && user?.role === "tenant" ? "/api/chat/unread" : null);
   if (user === undefined) return null;
+  if (!features.tenantAccounts && user?.role !== "admin") {
+    return (
+      <Link to="#contact" onClick={onNavigate} className={cn(buttonClass, "bg-white text-ink hover:bg-white/90")}>
+        Contact us
+      </Link>
+    );
+  }
   if (!user) {
     return (
       <>
@@ -32,8 +40,8 @@ function AccountLinks({ onNavigate }: { onNavigate?: () => void }) {
           <Link to="/admin/buildings" onClick={onNavigate} className={cn(navLinkClass, "text-sm font-medium")}>
             Buildings
           </Link>
-          <Link to="/admin/allocations" onClick={onNavigate} className={cn(navLinkClass, "text-sm font-medium")}>
-            Allocations
+          <Link to={features.tenantAccounts ? "/admin/allocations" : "/admin/enquiries"} onClick={onNavigate} className={cn(navLinkClass, "text-sm font-medium")}>
+            {features.tenantAccounts ? "Allocations" : "Enquiries"}
           </Link>
         </>
       )}

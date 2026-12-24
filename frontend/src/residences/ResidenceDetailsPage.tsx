@@ -4,6 +4,7 @@ import { ArrowLeft, BedDouble, MapPin } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { Reveal } from "../components/Reveal";
 import { Badge } from "@/components/ui/badge";
+import { features } from "../features";
 import { formatCedis } from "../format";
 import { cn } from "@/lib/utils";
 import { Eyebrow, buttonClass, outlineButtonClass, photoPop, photoZoom, sectionClass } from "../landing/parts";
@@ -16,7 +17,7 @@ export function RoomFacts({ r }: { r: Residence }) {
   return (
     <dl className="grid grid-cols-[auto_1fr] items-center gap-x-8 gap-y-3 text-sm">
       <dt className="text-muted-foreground">Rent</dt>
-      <dd className={r.rent === null ? "font-semibold" : "text-lg font-bold text-primary"}>{r.rent === null ? "Log in to see the price" : `${formatCedis(r.rent)} / month`}</dd>
+      <dd className={r.rent === null ? "font-semibold" : "text-lg font-bold text-primary"}>{r.rent === null ? features.tenantAccounts ? "Log in to see the price" : "Ask us for the price" : `${formatCedis(r.rent)} / month`}</dd>
       {r.sanitation !== null && (
         <>
           <dt className="text-muted-foreground">Sanitation</dt>
@@ -125,7 +126,7 @@ export function ResidenceDetailsPage() {
             </div>
             <aside aria-label="Price and booking" className="glass-panel flex flex-col gap-6 p-6 lg:sticky lg:top-28">
               <RoomFacts r={state.residence} />
-              <BookActions r={state.residence} canBook={!user || user.role === "tenant"} loggedIn={Boolean(user)} onEnquire={() => enquire(state.residence)} />
+              <BookActions r={state.residence} canBook={features.tenantAccounts && (!user || user.role === "tenant")} loggedIn={Boolean(user)} onEnquire={() => enquire(state.residence)} />
             </aside>
           </div>
         </section>

@@ -4,9 +4,8 @@
  *
  * ⚠️ PLACEHOLDERS — confirm or replace before launch:
  *   - photos: stock apartment photos from the first version of the app
- *   - FACILITIES: written to be typical, not confirmed for every building
  *   - LOCATIONS: map pins are approximate area centres; `nearby` is empty until the owner lists real places
- *   - CONTACT: phone and email are placeholders
+ *   - CONTACT: phone and email are empty, so hidden, until the owner gives them
  * Buildings, room types, prices and availability are NOT here: they come live from the admin inventory.
  */
 
@@ -23,27 +22,27 @@ export const HERO = {
   /** Owner's video of the buildings. Until the file exists, the poster photo is shown. */
   video: "/videos/hero.mp4",
   poster: PHOTOS.hero,
-  eyebrow: "A new chapter in Accra living",
-  title: "Your next chapter starts here.",
-  subtitle: "Well-kept apartments across Altheo Homes' buildings. See what's free, then book and pay with Mobile Money.",
+  eyebrow: "Apartments in and around Accra",
+  title: "Find a home you'll love.",
+  subtitle: "Well-kept apartments across Altheo Homes' buildings. See what's free, then get in touch to arrange a viewing.",
   cta: "Explore residences",
 };
 
 export const EXPERIENCE = {
-  eyebrow: "The Altheo experience",
-  lead: "A considered approach to renting, where everyday living is simple and well looked after.",
+  eyebrow: "About Altheo Homes",
+  lead: "We rent out apartments across several buildings in Ghana, and we look after them ourselves. Tell us what you need and we'll help you find the right one.",
   photo: PHOTOS.livingRoom,
   points: [
-    { title: "Prime locations", text: "Homes in growing, well-connected parts of Accra and its surroundings." },
-    { title: "Book and pay with MoMo", text: "Reserve a room type online and pay deposits and bills by Mobile Money." },
-    { title: "Repairs handled fast", text: "Report a problem from your phone and follow it until it's fixed." },
-    { title: "Secure, managed compounds", text: "Professionally managed buildings with an on-site team." },
+    { title: "In and around Accra", text: "Our buildings are in growing neighbourhoods, listed here by location." },
+    { title: "See what's free", text: "Every apartment type shows how many are available right now." },
+    { title: "Come and see it", text: "Send us a message and we'll arrange a time for you to visit." },
+    { title: "One team to talk to", text: "You deal directly with Altheo Homes, from your first question onwards." },
   ],
 };
 
 export const RESIDENCES = {
   eyebrow: "Find your residence",
-  title: "Find a place you'll love",
+  title: "Available apartments",
   lead: "Every room type across our buildings, with what's free right now.",
   /** Thumbnail per room type name (lower case); anything else uses `fallback`. */
   photos: {
@@ -56,15 +55,13 @@ export const RESIDENCES = {
 
 export const FACILITIES = {
   eyebrow: "Facilities",
-  title: "Everyday living, elevated",
-  lead: "Thoughtful spaces that bring comfort, balance and convenience to your daily routine.",
-  // PLACEHOLDER: confirm which of these each building really has.
+  title: "What you get at home",
+  lead: "Comfortable rooms for resting, relaxing and having people over.",
+  // Only add what every building really has (e.g. gated access, water, parking) once the owner confirms it.
   items: [
-    { title: "Secure compound", text: "Gated access and on-site staff.", photo: PHOTOS.hero },
     { title: "Bright living rooms", text: "Open, airy spaces with natural light.", photo: PHOTOS.livingRoom },
     { title: "Quiet bedrooms", text: "Calm rooms made for proper rest.", photo: PHOTOS.bedroom },
     { title: "Comfortable lounges", text: "Room to relax and receive guests.", photo: PHOTOS.lounge },
-    { title: "Reliable water and power", text: "Planned for steady supply day to day.", photo: PHOTOS.livingRoom },
   ],
 };
 
@@ -73,14 +70,15 @@ export type AreaInfo = { lat: number; lng: number; nearby: Place[] };
 
 export const LOCATION = {
   eyebrow: "Location",
-  title: "Well-connected addresses",
-  lead: "Close to everyday essentials, transport and the places you go most.",
+  title: "Where to find us",
+  lead: "Choose an area to see our buildings there.",
   /**
    * Keyed by the building location exactly as entered in the admin (e.g. "Oyarifa").
    * PLACEHOLDER: approximate area centres; add real nearby places with travel times.
    */
   areas: {
     Oyarifa: { lat: 5.7728, lng: -0.1789, nearby: [] },
+    "Oyarifa Special ICE": { lat: 5.7728, lng: -0.1789, nearby: [] },
     Aburi: { lat: 5.8484, lng: -0.1746, nearby: [] },
   } as Record<string, AreaInfo>,
   /** Centre of the map when nothing is selected (Accra). */
@@ -102,19 +100,20 @@ export const CALL_TO_ACTION = {
   eyebrow: "Ready for what's next?",
   title: "Interested in a residence?",
   lead: "Speak with our team to learn more about availability and pricing, or to arrange a viewing.",
-  button: "Book a viewing",
+  button: "Arrange a viewing",
   photo: PHOTOS.lounge,
 };
 
 export const CONTACT = {
-  // PLACEHOLDER: real phone number and email.
-  phone: "+233 00 000 0000",
-  email: "hello@altheohomes.com",
+  // Empty means "not shown". Fill these in once there's a real number and a working mailbox.
+  phone: "",
+  email: "",
   formTitle: "Have a question or want to arrange a viewing?",
 };
 
 /** Site menu, shown on every page. Sections of the home page use "/#…" so they work from other pages too. */
 export const NAV_LINKS = [
+  { label: "About", href: "/#about" },
   { label: "Residences", href: "/residences" },
   { label: "Facilities", href: "/#facilities" },
   { label: "Location", href: "/#location" },

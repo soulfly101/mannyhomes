@@ -105,7 +105,7 @@ def send_message(body: ContactIn, request: Request, db: DB) -> dict[str, str]:
     )
     db.commit()
     contact_limiter.record_failure(key)  # counts every message, not only failures
-    return {"detail": "Thanks! We'll get back to you within one working day."}
+    return {"detail": "Thanks! We'll get back to you soon."}
 
 
 @admin_router.get("")

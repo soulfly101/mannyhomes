@@ -18,7 +18,7 @@ const renderForm = (enquiry: Residence | null = null) =>
   );
 
 test("sends a message and thanks the visitor", async () => {
-  const { calls } = mockApi({ ...loggedOut, ...googleOff, "POST /api/contact": { status: 201, body: { detail: "Thanks! We'll get back to you within one working day." } } });
+  const { calls } = mockApi({ ...loggedOut, ...googleOff, "POST /api/contact": { status: 201, body: { detail: "Thanks! We'll get back to you soon." } } });
   renderForm();
   await userEvent.type(screen.getByLabelText("Your name *"), "Kofi Asante");
   await userEvent.type(screen.getByLabelText("Email address *"), "kofi@example.com");

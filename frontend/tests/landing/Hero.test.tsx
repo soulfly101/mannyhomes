@@ -24,7 +24,7 @@ beforeEach(() => setReducedMotion(false));
 test("shows the headline, subtitle and a button to the residences", async () => {
   mockApi({ ...loggedOut, ...googleOff });
   renderHero();
-  expect(screen.getByRole("heading", { level: 1, name: "Your next chapter starts here." })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: HERO.title })).toBeInTheDocument();
   expect(screen.getByText(HERO.subtitle)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Explore residences" })).toHaveAttribute("href", "/residences");
   const nav = screen.getByRole("navigation", { name: "Main" });

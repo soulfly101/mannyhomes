@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, Navigate, useLocation } from "react-router";
+import { features } from "../features";
 import { Card } from "../components/Card";
 import { useAuth, type Role } from "./AuthContext";
 
@@ -14,7 +15,7 @@ export function RequireAuth({ children, roles }: { children: ReactNode; roles?: 
 
   if (user === undefined) return null;
   if (user === null) return <Navigate to={`/login?next=${encodeURIComponent(here)}`} replace />;
-  if (user.needs_onboarding && location.pathname !== "/onboarding") {
+  if (features.tenantAccounts && user.needs_onboarding && location.pathname !== "/onboarding") {
     return <Navigate to={`/onboarding?next=${encodeURIComponent(here)}`} replace />;
   }
   if (roles && !roles.includes(user.role)) {

@@ -274,9 +274,11 @@ export const SignInPage = ({
 
       {onGoogleSignIn && <GoogleButton onClick={onGoogleSignIn} delayClass="animate-delay-700" />}
 
-      <p className="animate-element animate-delay-900 text-center text-sm text-muted-foreground">
-        New here? <TextLink onClick={onCreateAccount}>Create an account</TextLink>
-      </p>
+      {onCreateAccount && (
+        <p className="animate-element animate-delay-900 text-center text-sm text-muted-foreground">
+          New here? <TextLink onClick={onCreateAccount}>Create an account</TextLink>
+        </p>
+      )}
     </div>
   </AuthSplitLayout>
 );

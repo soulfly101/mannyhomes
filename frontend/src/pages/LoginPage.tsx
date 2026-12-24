@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { ApiError } from "../api";
 import { useAuth } from "../auth/AuthContext";
+import { features } from "../features";
 import { safeNext } from "../auth/safeNext";
 import { SignInPage } from "@/components/ui/sign-in";
 import { AuthBrand, startGoogleSignIn } from "./AuthBrand";
@@ -36,9 +37,9 @@ export function LoginPage() {
     try {
       const user = await login(email, password);
       // People with nowhere particular to go land on their dashboard.
-      const dashboard = user.role === "tenant" ? "/dashboard" : user.role === "admin" ? "/admin" : next;
+      const dashboard = !features.tenantAccounts && user.role !== "admin" ? "/" : user.role === "tenant" ? "/dashboard" : user.role === "admin" ? "/admin" : next;
       const target = params.get("next") ? next : dashboard;
-      navigate(user.needs_onboarding ? `/onboarding?next=${encodeURIComponent(target)}` : target, { replace: true });
+      navigate(features.tenantAccounts && user.needs_onboarding ? `/onboarding?next=${encodeURIComponent(target)}` : target, { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Try again.");
       setBusy(false);
@@ -52,8 +53,9 @@ export function LoginPage() {
       error={error}
       busy={busy}
       onSignIn={onSignIn}
-      onGoogleSignIn={googleEnabled ? () => startGoogleSignIn(next) : undefined}
-      onCreateAccount={() => navigate(`/register?next=${encodeURIComponent(next)}`)}
+      description={features.tenantAccounts ? undefined : "For the Altheo Homes team."}
+      onGoogleSignIn={features.tenantAccounts && googleEnabled ? () => startGoogleSignIn(next) : undefined}
+      onCreateAccount={features.tenantAccounts ? () => navigate(`/register?next=${encodeURIComponent(next)}`) : undefined}
     />
   );
 }

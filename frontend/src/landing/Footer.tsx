@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { BRAND, CONTACT, FOOTER_LINKS } from "./content";
+import { BRAND, CONTACT, FOOTER_LINKS, HERO } from "./content";
 import { ContactForm } from "./ContactForm";
 import { sectionClass } from "./parts";
 import type { Residence } from "../residences/data";
@@ -40,12 +40,18 @@ export function Footer({ residences, enquiry }: { residences: Residence[]; enqui
           </ul>
         </nav>
         <div className="flex flex-col gap-2 text-sm">
-          <a href={`mailto:${CONTACT.email}`} className="inline-flex min-h-11 items-center font-medium hover:underline">
-            {CONTACT.email}
-          </a>
-          <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="inline-flex min-h-11 items-center font-medium hover:underline">
-            {CONTACT.phone}
-          </a>
+          <p className="flex min-h-11 items-center font-semibold">{BRAND.name}</p>
+          <p className="text-muted-foreground">{HERO.eyebrow}</p>
+          {CONTACT.email && (
+            <a href={`mailto:${CONTACT.email}`} className="inline-flex min-h-11 items-center font-medium hover:underline">
+              {CONTACT.email}
+            </a>
+          )}
+          {CONTACT.phone && (
+            <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="inline-flex min-h-11 items-center font-medium hover:underline">
+              {CONTACT.phone}
+            </a>
+          )}
         </div>
         <div>
           <h2 id="contact-title" className="text-2xl font-bold tracking-tight">

@@ -1,15 +1,15 @@
-import { MapPin, ShieldCheck, Smartphone, Wrench } from "lucide-react";
+import { CalendarCheck, DoorOpen, MapPin, MessageSquare } from "lucide-react";
 import { Reveal } from "../components/Reveal";
 import { EXPERIENCE } from "./content";
 import { SectionHead, photoPop, photoZoom, sectionClass } from "./parts";
 
 // In the same order as EXPERIENCE.points.
-const ICONS = [MapPin, Smartphone, Wrench, ShieldCheck];
+const ICONS = [MapPin, DoorOpen, CalendarCheck, MessageSquare];
 
-/** "The Altheo experience": a photo that slides in, next to four selling points. */
+/** "About Altheo Homes": a photo that slides in, next to four selling points. */
 export function Experience() {
   return (
-    <section aria-labelledby="experience-title" className={`${sectionClass} py-20 md:py-28`}>
+    <section id="about" aria-labelledby="experience-title" className={`${sectionClass} scroll-mt-24 py-20 md:py-28`}>
       <h2 id="experience-title" className="sr-only">
         {EXPERIENCE.eyebrow}
       </h2>

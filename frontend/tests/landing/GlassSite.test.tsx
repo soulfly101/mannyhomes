@@ -4,7 +4,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route } from "react-router";
 import { AuthProvider } from "../../src/auth/AuthContext";
 import { CallToAction } from "../../src/landing/CallToAction";
-import { CALL_TO_ACTION } from "../../src/landing/content";
+import { CALL_TO_ACTION, HERO } from "../../src/landing/content";
 import { Hero } from "../../src/landing/Hero";
 import { SiteHeader } from "../../src/landing/SiteHeader";
 import { ResidenceCard } from "../../src/residences/ResidenceCard";
@@ -120,7 +120,7 @@ test("the status page shows its card over the building photo", () => {
 test("the home hero stays above the pinned building photo behind the sections", async () => {
   mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: listings(false) } });
   renderAt("/", <Route path="/" element={<LandingPage />} />);
-  const hero = await screen.findByRole("heading", { level: 1, name: "Your next chapter starts here." });
+  const hero = await screen.findByRole("heading", { level: 1, name: HERO.title });
   // The sections' photo is position: fixed, so without its own layer the hero would be painted under it.
   expect(hero.closest("header")).toHaveClass("relative", "z-10");
 });

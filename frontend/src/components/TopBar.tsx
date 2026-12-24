@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router";
 import { useAuth } from "../auth/AuthContext";
+import { features } from "../features";
 import { Button } from "./Button";
 import { UserInitials } from "./UserInitials";
 
@@ -29,8 +30,8 @@ export function TopBar() {
             <NavLink to="/admin/buildings" className="topbar-link">
               Buildings
             </NavLink>
-            <NavLink to="/admin/allocations" className="topbar-link">
-              Allocations
+            <NavLink to={features.tenantAccounts ? "/admin/allocations" : "/admin/enquiries"} className="topbar-link">
+              {features.tenantAccounts ? "Allocations" : "Enquiries"}
             </NavLink>
           </nav>
         )}
@@ -41,7 +42,7 @@ export function TopBar() {
               Log out
             </Button>
           </div>
-        ) : (
+        ) : !features.tenantAccounts ? null : (
           <div className="topbar-actions">
             <Link to="/login" className="btn btn-ghost">
               Log in

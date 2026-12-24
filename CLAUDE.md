@@ -8,6 +8,9 @@ Web app for **Altheo Homes**, a company that rents out apartments in several apa
 - Payments go through **Moolre** (Mobile Money), with **Paystack** as the backup. Money is **whole Ghana cedis (GH₵)**, stored as integers.
 - Prices are only shown to logged-in users.
 
+## Company website first
+The site launches as a **company website only**: visitors browse buildings and apartments and send an enquiry. Sign-up, prices, booking, payments, repairs, chat and their admin screens are switched off, not removed, by `tenantAccounts` in `frontend/src/features.ts`. Set it to `true` to bring them all back. While it's off, old tenant links go to `/`, and `/admin` opens `/admin/enquiries` (contact form messages) next to Buildings. It only hides screens; the API is unchanged. Tests run with it on (`frontend/tests/setup.ts`), except `CompanySite.test.tsx`. The rest of this file describes the full app.
+
 ## Stack and layout
 | Folder | What |
 |---|---|

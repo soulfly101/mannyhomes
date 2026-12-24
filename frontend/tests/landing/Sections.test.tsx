@@ -41,7 +41,7 @@ test("the gallery switches photos by room type", async () => {
 
 test("the call to action leads to the contact form", () => {
   render(<CallToAction />);
-  expect(screen.getByRole("link", { name: "Book a viewing" })).toHaveAttribute("href", "#contact");
+  expect(screen.getByRole("link", { name: "Arrange a viewing" })).toHaveAttribute("href", "#contact");
 });
 
 test("the location section pins known areas and lists their buildings", async () => {

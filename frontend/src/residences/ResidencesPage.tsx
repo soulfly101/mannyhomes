@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { features } from "../features";
 import { ApiError, apiFetch } from "../api";
 import type { ListingsResponse } from "../listings/types";
 import { RESIDENCES } from "../landing/content";
@@ -84,10 +85,10 @@ export function ResidencesPage() {
 
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Residences">
           {residences.map((r, i) => (
-            <ResidenceCard key={r.id} r={r} index={i} heading="h2" showPricePrompt />
+            <ResidenceCard key={r.id} r={r} index={i} heading="h2" showPricePrompt={features.tenantAccounts} />
           ))}
         </ul>
-        {data && !data.prices_visible && residences.length > 0 && (
+        {features.tenantAccounts && data && !data.prices_visible && residences.length > 0 && (
           <p className="mt-6 text-sm text-muted-foreground">
             <Link to={`/login?next=${encodeURIComponent(`/residences${query ? `?${query}` : ""}`)}`} className="font-semibold text-foreground underline-offset-4 hover:underline">
               Log in
