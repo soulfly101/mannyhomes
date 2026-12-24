@@ -18,14 +18,14 @@ const renderForm = (enquiry: Residence | null = null) =>
   );
 
 test("sends a message and thanks the visitor", async () => {
-  const { calls } = mockApi({ ...loggedOut, ...googleOff, "POST /api/contact": { status: 201, body: { detail: "Thanks! We'll get back to you within one working day." } } });
+  const { calls } = mockApi({ ...loggedOut, ...googleOff, "POST /api/contact": { status: 201, body: { detail: "Thanks! We'll get back to you soon." } } });
   renderForm();
   await userEvent.type(screen.getByLabelText("Your name *"), "Kofi Asante");
   await userEvent.type(screen.getByLabelText("Email address *"), "kofi@example.com");
   await userEvent.type(screen.getByLabelText("Phone number"), "024 123 4567");
-  await userEvent.selectOptions(screen.getByLabelText("Residence of interest"), "r2");
+  await userEvent.selectOptions(screen.getByLabelText("Apartment"), "r2");
   await userEvent.type(screen.getByLabelText("Message *"), "Can I view it on Saturday?");
-  await userEvent.click(screen.getByRole("button", { name: "Send a message" }));
+  await userEvent.click(screen.getByRole("button", { name: "Send message" }));
 
   expect(await screen.findByRole("status")).toHaveTextContent("We'll get back to you");
   const sent = calls.find((c) => c.key === "POST /api/contact")!;
@@ -38,11 +38,12 @@ test("checks the fields first", async () => {
   const { calls } = mockApi({ ...loggedOut, ...googleOff });
   renderForm();
   await userEvent.type(screen.getByLabelText("Phone number"), "123");
-  await userEvent.click(screen.getByRole("button", { name: "Send a message" }));
+  await userEvent.click(screen.getByRole("button", { name: "Send message" }));
   expect(screen.getByLabelText("Your name *")).toHaveAccessibleDescription("Enter your full name.");
   expect(screen.getByLabelText("Email address *")).toHaveAccessibleDescription("Enter a valid email address.");
   expect(screen.getByLabelText("Phone number")).toHaveAccessibleDescription("Enter a Ghana phone number, like 024 123 4567.");
   expect(screen.getByLabelText("Message *")).toHaveAccessibleDescription("Tell us a little more (at least 10 characters).");
+  expect(screen.getByLabelText("Your name *")).toHaveFocus();
   expect(calls.some((c) => c.key === "POST /api/contact")).toBe(false);
 });
 
@@ -52,14 +53,14 @@ test("shows server errors", async () => {
   await userEvent.type(screen.getByLabelText("Your name *"), "Kofi Asante");
   await userEvent.type(screen.getByLabelText("Email address *"), "kofi@example.com");
   await userEvent.type(screen.getByLabelText("Message *"), "Hello, is the flat free?");
-  await userEvent.click(screen.getByRole("button", { name: "Send a message" }));
+  await userEvent.click(screen.getByRole("button", { name: "Send message" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Try again in an hour");
 });
 
 test("an enquiry picks the room and starts the message", async () => {
   mockApi({ ...loggedOut, ...googleOff });
   renderForm(TWO_BED);
-  expect(screen.getByLabelText("Residence of interest")).toHaveValue("r2");
+  expect(screen.getByLabelText("Apartment")).toHaveValue("r2");
   expect(screen.getByLabelText("Message *")).toHaveValue("I'm interested in a 2 bedroom at Manny Building, Oyarifa.");
 });
 

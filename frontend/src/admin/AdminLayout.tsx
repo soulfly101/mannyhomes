@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet } from "react-router";
-import { Building2, ExternalLink, MessageSquare, FileSignature, KeyRound, LayoutDashboard, Moon, PenLine, Send, Settings, Sun, Users, Wrench, type LucideIcon } from "lucide-react";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Building2, ExternalLink, MessageSquare, FileSignature, Inbox, KeyRound, LayoutDashboard, Moon, PenLine, Send, Settings, Sun, Users, Wrench, type LucideIcon } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { UserInitials } from "../components/UserInitials";
 import { useUnread } from "../chat/chat";
 import { CountBadge } from "@/components/ui/count-badge";
 import { GlassScene } from "@/components/ui/glass-scene";
 import { cn } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
+import { features } from "../features";
 import { BRAND } from "../landing/content";
 import { useScenePhoto } from "../residences/scenePhoto";
 
 const SECTIONS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin/enquiries", label: "Enquiries", icon: Inbox },
   { to: "/admin/buildings", label: "Buildings", icon: Building2 },
   { to: "/admin/allocations", label: "Allocations", icon: KeyRound },
   { to: "/admin/tenants", label: "Tenants", icon: Users },
@@ -22,6 +25,10 @@ const SECTIONS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/admin/signature", label: "Signature", icon: PenLine },
   { to: "/admin/settings", label: "Settings", icon: Settings },
 ];
+
+/** The sections that make sense for the company website on its own, without tenant accounts. */
+const WEBSITE_SECTIONS = ["/admin/enquiries", "/admin/buildings"];
+const sections = () => (features.tenantAccounts ? SECTIONS : SECTIONS.filter((s) => WEBSITE_SECTIONS.includes(s.to)));
 
 const linkClass = "flex min-h-11 shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition duration-200 motion-safe:hover:translate-x-0.5";
 
@@ -61,8 +68,10 @@ export function AdminLayout() {
   const { user, logout } = useAuth();
   const [busy, setBusy] = useState(false);
   const { theme, toggle } = useAdminTheme();
-  const unread = useUnread("/api/admin/chat/unread");
+  const unread = useUnread(features.tenantAccounts ? "/api/admin/chat/unread" : null);
   const photo = useScenePhoto();
+  const { pathname } = useLocation();
+  usePageTitle(SECTIONS.find((s) => s.to !== "/admin" && pathname.startsWith(s.to))?.label ?? "Dashboard");
 
   const onLogout = async () => {
     setBusy(true);
@@ -81,7 +90,7 @@ export function AdminLayout() {
           <span className="font-bold tracking-tight">{BRAND.name}</span>
         </Link>
         <nav aria-label="Admin" className="order-3 flex w-full gap-1 overflow-x-auto [scrollbar-width:none] md:order-none md:flex-1 md:flex-col md:overflow-visible">
-          {SECTIONS.map(({ to, label, icon: Icon }) => (
+          {sections().map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === "/admin"} className={({ isActive }) => cn(linkClass, isActive ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground/80 hover:bg-foreground/10 hover:text-foreground")}>
               <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
               {label}

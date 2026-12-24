@@ -7,13 +7,13 @@ export function RoomStatus({ state }: { state: RoomState }) {
   if (state.status === "ready") return null;
   return (
     <section className={`${sectionClass} py-16 md:py-24`}>
-      {state.status === "loading" && <p className="text-muted-foreground">Loading residence…</p>}
+      {state.status === "loading" && <p className="text-muted-foreground">Loading apartment…</p>}
       {state.status === "not-found" && (
         <div className="max-w-xl">
-          <h1 className="text-4xl font-bold tracking-tight">This residence isn't available</h1>
+          <h1 className="text-4xl font-bold tracking-tight">This apartment isn't available</h1>
           <p className="mt-4 text-muted-foreground">It may have been taken off the list. Have a look at what's free right now.</p>
           <Link to="/residences" className="mt-6 inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">
-            See all residences
+            See all apartments
           </Link>
         </div>
       )}

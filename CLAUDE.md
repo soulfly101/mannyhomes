@@ -8,6 +8,9 @@ Web app for **Altheo Homes**, a company that rents out apartments in several apa
 - Payments go through **Moolre** (Mobile Money), with **Paystack** as the backup. Money is **whole Ghana cedis (GH₵)**, stored as integers.
 - Prices are only shown to logged-in users.
 
+## Company website first
+The site launches as a **company website only**: visitors browse buildings and apartments and send an enquiry. Sign-up, prices, booking, payments, repairs, chat and their admin screens are switched off, not removed, by `tenantAccounts` in `frontend/src/features.ts`. Set it to `true` to bring them all back. While it's off, old tenant links go to `/`, unknown addresses show a "can't find that page" page, and `/admin` opens `/admin/enquiries` (contact form messages) next to Buildings. It only hides screens; the API is unchanged. Tests run with it on (`frontend/tests/setup.ts`), except `CompanySite.test.tsx`. The rest of this file describes the full app.
+
 ## Stack and layout
 | Folder | What |
 |---|---|
@@ -41,7 +44,7 @@ Database changes go through **Alembic** migrations in `backend/migrations/versio
 ## Inventory and prices
 - `buildings` → `room_types` (e.g. "Manny Building" → "2 bedroom": rent, `quantity_available`, optional sanitation fee override). Admin API at `/api/admin/buildings`, admin screens at `/admin/buildings`.
 - `quantity_available` is the count tenants see. Allocation (#18) must subtract 1 and move-out (#26) add 1 back, in the same transaction as the allocation/move-out.
-- Public pages: home `/` (`frontend/src/landing/`, with a 3-residence preview), `/residences` (list), `/residences/:id` (one room type) and `/book/:id` (booking, tenants only) in `frontend/src/residences/`. Keep each flow on its own page rather than adding to the home page. Copy, photos, facilities, map areas and contact details live in `frontend/src/landing/content.ts`. A single room type comes from `GET /api/listings/rooms/{id}`. Contact form messages go to `POST /api/contact` and admins read them at `GET /api/admin/contact`.
+- Public pages: home `/` (`frontend/src/landing/`, with a preview of up to 2 buildings), `/residences` (list), `/residences/:id` (one room type) and `/book/:id` (booking, tenants only) in `frontend/src/residences/`. Keep each flow on its own page rather than adding to the home page. Copy, photos, map areas and contact details live in `frontend/src/landing/content.ts`. A single room type comes from `GET /api/listings/rooms/{id}`. Contact form messages go to `POST /api/contact` and admins read them at `GET /api/admin/contact`.
 - Photos (#38, `app/photos/`): the admin uploads them per building and per room type at `/admin/buildings/:id/photos` (raw image body to `POST /api/admin/buildings/{id}/photos?room_type_id=`, then `PUT …/photos/order` and `DELETE …/photos/{photo_id}`). Every upload is decoded and re-saved as JPEG (1600 px and 640 px) with Pillow, which drops GPS and other metadata; only JPEG/PNG/WebP up to 15 MB, 20 per set. They're stored in MySQL (`photos`, MEDIUMBLOB) so the nightly backups (`--hex-blob`) include them, and served publicly at `/api/photos/{id}/{large|thumb}.jpg`, cached forever (a new upload gets a new id). Listings give each room type `photos` (its own, then the building's); the first is the cover.
 - Room types also carry a `booking_deposit` (paid when booking, #14) and a `renting_deposit` (charged at allocation, #18); 0 means "not set yet".
 - Prices on a room type are the **current offer only**. Anything that charges money later (bookings, tenancies, bills) must **copy** the amount when it's created, so editing prices never changes what someone already owes.

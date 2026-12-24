@@ -24,7 +24,7 @@ type Damage = { key: number; reason: string; amount: string };
 
 const today = () => new Date().toISOString().slice(0, 10);
 const cedis = (v: string) => (/^\d+$/.test(v.trim()) ? Number(v) : NaN);
-const smallInput = "w-full rounded-md bg-transparent px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none";
+const smallInput = "w-full rounded-md bg-transparent px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none";
 
 /** Checking a tenant out (/admin/tenants/:tenancyId/move-out): deductions from the deposits, then the room is freed. */
 export function MoveOutPage() {
@@ -225,7 +225,7 @@ export function MoveOutPage() {
               Note (optional, for admins)
             </label>
             <InputWrapper>
-              <textarea id="move-out-note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Keys returned, meter read" className="block w-full resize-y rounded-md bg-transparent p-4 text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none" />
+              <textarea id="move-out-note" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Keys returned, meter read" className="block w-full resize-y rounded-md bg-transparent p-4 text-base text-foreground placeholder:text-muted-foreground focus:outline-none" />
             </InputWrapper>
           </div>
 

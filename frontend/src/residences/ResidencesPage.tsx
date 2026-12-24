@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { features } from "../features";
 import { ApiError, apiFetch } from "../api";
 import type { ListingsResponse } from "../listings/types";
 import { RESIDENCES } from "../landing/content";
 import { SectionHead, chipClass, sectionClass } from "../landing/parts";
 import { SitePage } from "../landing/SitePage";
-import { toResidences } from "./data";
-import { ResidenceCard } from "./ResidenceCard";
+import { usePageTitle } from "@/lib/title";
+import { BuildingFeature } from "./BuildingFeature";
+import { groupByBuilding, toResidences } from "./data";
 
-/** "Find your residence" (/residences): every listed room type as photo cards. The filters live in the address. */
+/** "Our apartments" (/residences): each building with its apartments. The filters live in the address. */
 export function ResidencesPage() {
+  usePageTitle(RESIDENCES.title);
   const [params, setParams] = useSearchParams();
   const location = params.get("location") ?? "";
   const roomType = params.get("room_type") ?? "";
@@ -27,13 +30,17 @@ export function ResidencesPage() {
     const search = wanted.toString();
     apiFetch<ListingsResponse>(`/api/listings${search ? `?${search}` : ""}`)
       .then((d) => current && setData(d))
-      .catch((e) => current && setError(e instanceof ApiError ? e.message : "Couldn't load residences. Try again."));
+      .catch((e) => current && setError(e instanceof ApiError ? e.message : "Couldn't load the apartments. Try again."));
     return () => {
       current = false;
     };
   }, [location, roomType]);
 
   const residences = useMemo(() => (data ? toResidences(data) : []), [data]);
+  const buildings = useMemo(() => groupByBuilding(residences), [residences]);
+  // With a single building there is nothing worth filtering: its few apartments are all on screen.
+  const showLocations = (data?.filters.locations.length ?? 0) > 1;
+  const showTypes = (data?.filters.room_types.length ?? 0) > 1 && (showLocations || buildings.length > 1 || Boolean(roomType));
   const choose = (key: "location" | "room_type", value: string) =>
     setParams((p) => {
       const next = new URLSearchParams(p);
@@ -44,12 +51,12 @@ export function ResidencesPage() {
 
   return (
     <SitePage>
-      <section aria-labelledby="residences-title" className={`${sectionClass} py-12 md:py-16`}>
-        <SectionHead as="h1" id="residences-title" eyebrow={RESIDENCES.eyebrow} title={RESIDENCES.title} lead={RESIDENCES.lead} />
+      <section aria-labelledby="residences-title" className={`${sectionClass} py-8 md:py-14`}>
+        <SectionHead as="h1" id="residences-title" title={RESIDENCES.title} />
 
-        {data && (data.filters.locations.length > 1 || data.filters.room_types.length > 1) && (
-          <div className="mt-10 flex flex-col gap-3">
-            {data.filters.locations.length > 1 && (
+        {data && (showLocations || showTypes) && (
+          <div className="mt-6 flex flex-col gap-3">
+            {showLocations && (
               <div role="group" aria-label="Choose a location" className="flex flex-wrap gap-2">
                 {["", ...data.filters.locations].map((l) => (
                   <button key={l || "all"} type="button" aria-pressed={location === l} onClick={() => choose("location", l)} className={chipClass(location === l)}>
@@ -58,7 +65,7 @@ export function ResidencesPage() {
                 ))}
               </div>
             )}
-            {data.filters.room_types.length > 1 && (
+            {showTypes && (
               <div role="group" aria-label="Choose a room type" className="flex flex-wrap gap-2">
                 {["", ...data.filters.room_types].map((t) => (
                   <button key={t || "all"} type="button" aria-pressed={roomType === t} onClick={() => choose("room_type", t)} className={chipClass(roomType === t)}>
@@ -75,19 +82,19 @@ export function ResidencesPage() {
             {error}
           </p>
         )}
-        {!data && !error && <p className="mt-8 text-muted-foreground">Loading residences…</p>}
+        {!data && !error && <p className="mt-8 text-muted-foreground">Loading apartments…</p>}
         {data && residences.length === 0 && (
           <p className="mt-8 rounded-xl border border-dashed border-border p-8 text-center text-muted-foreground">
-            {location || roomType ? "Nothing matches those filters right now. Try another location or room type." : "No residences are listed yet. Check back soon."}
+            {location || roomType ? "Nothing matches those filters right now. Try another location or room type." : "No apartments are listed yet. Check back soon."}
           </p>
         )}
 
-        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Residences">
-          {residences.map((r, i) => (
-            <ResidenceCard key={r.id} r={r} index={i} heading="h2" showPricePrompt />
+        <div className="mt-8 flex flex-col gap-14 md:gap-20">
+          {buildings.map((g, i) => (
+            <BuildingFeature key={g.key} group={g} index={i} heading="h2" showPricePrompt={features.tenantAccounts} />
           ))}
-        </ul>
-        {data && !data.prices_visible && residences.length > 0 && (
+        </div>
+        {features.tenantAccounts && data && !data.prices_visible && residences.length > 0 && (
           <p className="mt-6 text-sm text-muted-foreground">
             <Link to={`/login?next=${encodeURIComponent(`/residences${query ? `?${query}` : ""}`)}`} className="font-semibold text-foreground underline-offset-4 hover:underline">
               Log in

@@ -110,7 +110,7 @@ test("edits an existing building, keeping ids and removing a room type", async (
   await userEvent.clear(inRow(1, "Rent per month"));
   await userEvent.type(inRow(1, "Rent per month"), "2100");
   await userEvent.click(within(rows()[0]).getByRole("button", { name: "Remove room type 1 bedroom" }));
-  await userEvent.click(screen.getByLabelText("Show this building to tenants"));
+  await userEvent.click(screen.getByLabelText("Show this building on the website"));
   await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
   await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/admin/buildings"));

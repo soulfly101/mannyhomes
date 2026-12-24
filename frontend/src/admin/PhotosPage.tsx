@@ -98,7 +98,7 @@ export function PhotosPage() {
       </Link>
       <h1 className="mt-2 text-4xl font-bold tracking-tight md:text-5xl">{building ? `Photos of ${building.name}` : "Photos"}</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">
-        The first photo in each set is the cover. Tenants see a room type's own photos first, then the building's. Until there are any, the site shows a stock photo.
+        The first photo in each set is the cover. Visitors see a room type's own photos first, then the building's. Until there are any, the site shows a stock photo.
       </p>
       <div className="mt-6 flex max-w-5xl flex-col gap-6">
         {error && <FormError>{error}</FormError>}

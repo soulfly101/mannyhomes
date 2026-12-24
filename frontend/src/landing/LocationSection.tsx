@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import { MapPin } from "lucide-react";
+import { Link } from "react-router";
 import { apiFetch } from "../api";
-import { Reveal } from "../components/Reveal";
 import type { ListingsResponse } from "../listings/types";
 import { LOCATION } from "./content";
 import { SectionHead, chipClass, sectionClass } from "./parts";
@@ -17,7 +16,7 @@ const pin = L.divIcon({
   iconAnchor: [9, 9],
 });
 
-/** "Well-connected addresses": a light map with a pin per location, and the buildings and nearby places there. */
+/** Where our buildings are: a map with a pin per location, and the buildings and nearby places there. */
 export function LocationSection() {
   const [areas, setAreas] = useState<Area[]>([]);
   const [selected, setSelected] = useState("");
@@ -81,34 +80,30 @@ export function LocationSection() {
   const nearby = LOCATION.areas[selected]?.nearby ?? [];
 
   return (
-    <section id="location" aria-labelledby="location-title" className={`${sectionClass} scroll-mt-24 py-20 md:py-28`}>
-      <SectionHead id="location-title" eyebrow={LOCATION.eyebrow} title={LOCATION.title} lead={LOCATION.lead} />
-      <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-        <Reveal from="left" className="flex flex-col gap-5">
-          {areas.length > 0 && (
-            <div role="group" aria-label="Choose a location" className="flex flex-wrap gap-2">
-              {areas.map((a) => (
-                <button
-                  key={a.name}
-                  type="button"
-                  aria-pressed={selected === a.name}
-                  onClick={() => setSelected(a.name)}
-                  className={chipClass(selected === a.name)}
-                >
-                  {a.name}
-                </button>
-              ))}
-            </div>
-          )}
+    <section id="location" aria-labelledby="location-title" className="scroll-mt-24 pt-12 md:pt-16">
+      <div className={sectionClass}>
+        <SectionHead id="location-title" title={areas.length === 1 ? `Find us in ${areas[0].name}` : LOCATION.title} />
+        {areas.length > 1 && (
+          <div role="group" aria-label="Choose a location" className="mt-5 flex flex-wrap gap-2">
+            {areas.map((a) => (
+              <button key={a.name} type="button" aria-pressed={selected === a.name} onClick={() => setSelected(a.name)} className={chipClass(selected === a.name)}>
+                {a.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {/* The map runs to the edges of the sheet, with the buildings on a card over its corner (below it on phones). */}
+      <div className="relative mt-8">
+        <div ref={mapEl} role="region" aria-label="Map of Altheo Homes locations" className="z-0 h-[320px] md:h-[480px]" />
+        <div className="border-t border-border bg-card p-5 md:absolute md:bottom-6 md:left-6 md:z-10 md:w-80 md:rounded-xl md:border md:shadow-xl">
           {current ? (
-            <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-              <h3 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-                <MapPin className="h-5 w-5" aria-hidden="true" />
-                {current.name}
-              </h3>
-              <ul className="mt-4 divide-y divide-border text-sm" aria-label={`Buildings in ${current.name}`}>
+            <>
+              <h3 className="text-lg font-bold tracking-tight">{current.name}</h3>
+              {LOCATION.approximate && LOCATION.areas[current.name] && <p className="text-sm text-muted-foreground">The pin shows the approximate area.</p>}
+              <ul className="mt-2 divide-y divide-border" aria-label={`Buildings in ${current.name}`}>
                 {current.buildings.map((b) => (
-                  <li key={b.name} className="flex justify-between py-2">
+                  <li key={b.name} className="flex justify-between gap-4 py-2">
                     <span className="font-medium">{b.name}</span>
                     <span className="text-muted-foreground">{b.available ? `${b.available} available` : "Fully booked"}</span>
                   </li>
@@ -116,8 +111,8 @@ export function LocationSection() {
               </ul>
               {nearby.length > 0 && (
                 <>
-                  <h4 className="mt-6 text-sm font-semibold text-muted-foreground">Nearby</h4>
-                  <ul className="mt-2 divide-y divide-border text-sm" aria-label={`Places near ${current.name}`}>
+                  <h4 className="mt-3 text-sm font-semibold text-muted-foreground">Nearby</h4>
+                  <ul className="mt-1 divide-y divide-border text-sm" aria-label={`Places near ${current.name}`}>
                     {nearby.map((p) => (
                       <li key={p.name} className="flex justify-between py-2">
                         <span>{p.name}</span>
@@ -127,14 +122,14 @@ export function LocationSection() {
                   </ul>
                 </>
               )}
-            </div>
+              <Link to="/residences" className="mt-1 inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">
+                See the apartments
+              </Link>
+            </>
           ) : (
             <p className="text-muted-foreground">Our locations will appear here once buildings are listed.</p>
           )}
-        </Reveal>
-        <Reveal from="right">
-          <div ref={mapEl} role="region" aria-label="Map of Altheo Homes locations" className="z-0 h-[420px] overflow-hidden rounded-xl border border-border shadow-sm" />
-        </Reveal>
+        </div>
       </div>
     </section>
   );

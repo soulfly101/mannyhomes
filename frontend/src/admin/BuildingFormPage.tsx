@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { features } from "../features";
 import { ApiError, apiFetch } from "../api";
 import { Banner, Button, Card, Field } from "../components";
 import type { Building, BuildingInput } from "./types";
@@ -44,7 +45,8 @@ function validate(f: Form): Errors {
   const e: Errors = {};
   if (f.name.trim().length < 2) e.name = "Enter the building name.";
   if (f.location.trim().length < 2) e.location = "Enter the location, like Oyarifa.";
-  if (!WHOLE.test(clean(f.fee))) e.sanitation_fee = "Enter the fee in whole cedis, like 50. Use 0 for none.";
+  // While the fee is hidden, an empty one is saved as 0.
+  if (features.tenantAccounts && !WHOLE.test(clean(f.fee))) e.sanitation_fee = "Enter the fee in whole cedis, like 50. Use 0 for none.";
   if (f.rows.length === 0) e.room_types = "Add at least one room type.";
   const seen = new Set<string>();
   f.rows.forEach((r, i) => {
@@ -93,6 +95,7 @@ export function BuildingFormPage() {
   const [banner, setBanner] = useState("");
   const [busy, setBusy] = useState(false);
   const lastRowName = useRef<HTMLInputElement>(null);
+  const formEl = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -130,7 +133,11 @@ export function BuildingFormPage() {
     const found = validate(form);
     setErrors(found);
     setBanner(Object.keys(found).length ? "Check the highlighted fields." : "");
-    if (Object.keys(found).length) return;
+    if (Object.keys(found).length) {
+      // Once the errors are on screen, go to the first one: Save is far below it.
+      setTimeout(() => formEl.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      return;
+    }
     setBusy(true);
     try {
       await apiFetch<Building>(editing ? `/api/admin/buildings/${id}` : "/api/admin/buildings", {
@@ -161,26 +168,28 @@ export function BuildingFormPage() {
         </p>
       )}
       {banner && <Banner>{banner}</Banner>}
-      <form onSubmit={onSubmit} noValidate className="form-stack">
+      <form ref={formEl} onSubmit={onSubmit} noValidate className="form-stack">
         <Card as="section" aria-labelledby="building-details">
           <h2 id="building-details">Building</h2>
           <div className="form-grid">
             <Field label="Building name" placeholder="Manny Building" value={form.name} error={errors.name} onChange={(e) => set({ name: e.target.value }, "name")} />
             <Field label="Location" placeholder="Oyarifa" value={form.location} error={errors.location} onChange={(e) => set({ location: e.target.value }, "location")} />
-            <Field
-              label="Monthly sanitation fee"
-              prefix="GH₵"
-              inputMode="numeric"
-              hint="Rubbish pickup, charged to every tenant here. Room types can override it."
-              value={form.fee}
-              error={errors.sanitation_fee}
-              onChange={(e) => set({ fee: e.target.value }, "sanitation_fee")}
-            />
+            {features.tenantAccounts && (
+              <Field
+                label="Monthly sanitation fee"
+                prefix="GH₵"
+                inputMode="numeric"
+                hint="Rubbish pickup, charged to every tenant here. Room types can override it."
+                value={form.fee}
+                error={errors.sanitation_fee}
+                onChange={(e) => set({ fee: e.target.value }, "sanitation_fee")}
+              />
+            )}
             <Field label="Description (optional)" placeholder="Quiet compound near the main road." value={form.description} error={errors.description} onChange={(e) => set({ description: e.target.value }, "description")} />
           </div>
           <label className="check">
             <input type="checkbox" checked={form.listed} onChange={(e) => set({ listed: e.target.checked })} />
-            Show this building to tenants
+            Show this building on the website
           </label>
         </Card>
 
@@ -207,35 +216,42 @@ export function BuildingFormPage() {
                 />
                 <Field label="Rent per month" prefix="GH₵" inputMode="numeric" placeholder="2000" value={r.rent} error={errors[`room_types.${i}.rent`]} onChange={(e) => setRow(i, { rent: e.target.value }, "rent")} />
                 <Field label="Available now" inputMode="numeric" placeholder="2" value={r.quantity} error={errors[`room_types.${i}.quantity_available`]} onChange={(e) => setRow(i, { quantity: e.target.value }, "quantity_available")} />
-                <Field
-                  label="Sanitation fee (optional)"
-                  prefix="GH₵"
-                  inputMode="numeric"
-                  placeholder={`${clean(form.fee) || 0} (building's)`}
-                  value={r.fee}
-                  error={errors[`room_types.${i}.sanitation_fee_override`]}
-                  onChange={(e) => setRow(i, { fee: e.target.value }, "sanitation_fee_override")}
-                />
-                <Field
-                  label="Booking deposit"
-                  prefix="GH₵"
-                  inputMode="numeric"
-                  placeholder="300"
-                  hint="Paid to book; refundable."
-                  value={r.booking}
-                  error={errors[`room_types.${i}.booking_deposit`]}
-                  onChange={(e) => setRow(i, { booking: e.target.value }, "booking_deposit")}
-                />
-                <Field
-                  label="Renting deposit"
-                  prefix="GH₵"
-                  inputMode="numeric"
-                  placeholder="4000"
-                  hint="Charged at allocation."
-                  value={r.renting}
-                  error={errors[`room_types.${i}.renting_deposit`]}
-                  onChange={(e) => setRow(i, { renting: e.target.value }, "renting_deposit")}
-                />
+                {features.tenantAccounts && (
+                  <Field
+                    label="Sanitation fee (optional)"
+                    prefix="GH₵"
+                    inputMode="numeric"
+                    placeholder={`${clean(form.fee) || 0} (building's)`}
+                    value={r.fee}
+                    error={errors[`room_types.${i}.sanitation_fee_override`]}
+                    onChange={(e) => setRow(i, { fee: e.target.value }, "sanitation_fee_override")}
+                  />
+                )}
+                {/* Deposits belong to booking and tenancies, so they are only asked for when those are on. Saved values are kept. */}
+                {features.tenantAccounts && (
+                  <>
+                    <Field
+                      label="Booking deposit"
+                      prefix="GH₵"
+                      inputMode="numeric"
+                      placeholder="300"
+                      hint="Paid to book; refundable."
+                      value={r.booking}
+                      error={errors[`room_types.${i}.booking_deposit`]}
+                      onChange={(e) => setRow(i, { booking: e.target.value }, "booking_deposit")}
+                    />
+                    <Field
+                      label="Renting deposit"
+                      prefix="GH₵"
+                      inputMode="numeric"
+                      placeholder="4000"
+                      hint="Charged at allocation."
+                      value={r.renting}
+                      error={errors[`room_types.${i}.renting_deposit`]}
+                      onChange={(e) => setRow(i, { renting: e.target.value }, "renting_deposit")}
+                    />
+                  </>
+                )}
                 <Button variant="ghost" className="room-remove" aria-label={`Remove room type ${r.name || i + 1}`} onClick={() => removeRow(i)}>
                   Remove
                 </Button>

@@ -114,7 +114,7 @@ export function ChatThread({ base, mine, onLoaded }: { base: string; mine: (m: C
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={onKeyDown}
               placeholder="Write a message"
-              className="block w-full resize-y rounded-md bg-transparent p-4 text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
+              className="block w-full resize-y rounded-md bg-transparent p-4 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </InputWrapper>
           <div>

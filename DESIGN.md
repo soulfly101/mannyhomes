@@ -24,7 +24,7 @@ All colours are CSS variables in `frontend/src/styles/tokens.css`, with light an
 | `background` / `--bg` | `#FBF7F1` (warm off-white) | `#1A1512` | Page background |
 | `foreground` / `--fg` | `#2A211B` | `#F5EDE4` | Main text, headings |
 | `muted-foreground` / `--text-muted` | `#6B5E53` | `#B8A99B` | Secondary text, labels |
-| `primary` / `--action` | `#B84E28` (terracotta) | `#F0915F` | The one accent: buttons, selected chips, links, focus |
+| `primary` / `--action` | `#B84E28` (terracotta) | `#F0915F` | The one accent: buttons, links, focus. Selected filter chips are `foreground`, not terracotta, so they never look like the button to press |
 | `primary-foreground` | `#FFFFFF` | `#1A1512` | Text on primary |
 | `card` / `--glass` | `#FFFFFF` | `#241D18` | Cards, form fields |
 | `accent` | `#F6E4D9` | `#3A2C23` | Soft circle behind icons |
@@ -35,18 +35,19 @@ All colours are CSS variables in `frontend/src/styles/tokens.css`, with light an
 | `--danger` / `--danger-bg` | `#B42F2F` | `#FF8A8A` | Unpaid, overdue, errors, destructive actions |
 | `--info-bg` | blue 12% | blue 14% | Neutral highlights, "in progress" |
 
-- Terracotta means "you can act on this" (or marks a section label). To change the accent, change `--primary` in `globals.css` and `--action` in `tokens.css`; every pair must stay at 4.5:1.
+- Terracotta means "you can act on this". To change the accent, change `--primary` in `globals.css` and `--action` in `tokens.css`; every pair must stay at 4.5:1.
 - Green, amber and red are **only** for status (see Status pills), never for decoration.
 - Dark mode follows the phone or computer setting automatically. Check every screen in both.
 
 ## Type
 - **Font:** Figtree (variable) for everything, bundled with the app. Headings are bold with slightly tight letter spacing (`font-bold tracking-tight`). No serif.
-- **Section labels:** short sentence-case label in the accent colour (`Eyebrow` in `frontend/src/landing/parts.tsx`).
+- **Section headings:** just the heading, with an optional line under it, both left-aligned (`SectionHead` in `frontend/src/landing/parts.tsx`). No small coloured label above it.
 
 | Style | Size | Weight | Use |
 |---|---|---|---|
-| Display | `clamp(2.2rem, 6vw, 4rem)` | 600 | Home page hero only |
-| H1 | `clamp(1.75rem, 4vw, 2.5rem)` | 600 | One per page |
+| Public page H1 | `text-4xl`, `md:text-5xl` | 700 | Home hero and public pages |
+| Public section H2 | `text-3xl`, `md:text-4xl` | 700 | Sections of public pages |
+| H1 (app) | `clamp(1.75rem, 4vw, 2.5rem)` | 600 | One per page, admin and tenant pages |
 | H2 | `1.4rem` | 600 | Section titles |
 | H3 | `1.15rem` | 600 | Card titles |
 | Body | `1rem` (16px) | 400 | Everything else |
@@ -76,6 +77,7 @@ Liquid glass is frosted, slightly glossy panels over a photo. It is built **only
 | `glass-stage` | One big panel holding a whole page (admin pages), so every word on the page is readable over any part of the photo. Glass inside it is more opaque and doesn't blur again. |
 | `glass-rail` | The admin sidebar and the dock. |
 | `glass-chip` | Small glass buttons such as "Quick actions". |
+| `glass-rail glass-ink` | The public site's menu bar: nearly solid dark glass, over the hero and at the top of every page. |
 | `GlassDock` (`@/components/ui/glass-dock`) | A workspace's view switcher: tabs on a glass rail, arrow keys, Home and End. |
 | `AnimatedNumber` (`@/components/ui/animated-number`) | Figures that count up; screen readers get the value at once. |
 | `useViewTransition()` (`@/lib/motion`) | The view change: the new view comes into focus (GSAP). |
@@ -94,12 +96,13 @@ Use the shared components. Each has tests in `frontend/tests/components/`.
 Two columns: form on the left, apartment photo on the right (photo hidden on phones). Built from `AuthSplitLayout`, `AuthField` (labelled, hint and error linked for screen readers, optional show/hide password), `SubmitButton` (busy state), `GoogleButton` and `FormError`.
 
 ### Public site pages
-**One job per page; don't pile everything onto the home page.** Every public page shares the same menu (`SiteNav` in `frontend/src/landing/SiteHeader.tsx`) and footer with the contact form (`SitePage`).
+**One job per page; don't pile everything onto the home page.** Every public page shares the same menu (`SiteNav` in `frontend/src/landing/SiteHeader.tsx`) contact form and footer (`SitePage`).
 | Page | What's on it |
 |---|---|
-| `/` home (`frontend/src/landing/`) | Hero (video/photo + menu), the Altheo experience, a **preview of 3 residences** with "View all residences", facilities, location map, gallery, call to action, footer |
-| `/residences` | Every listed room type as big photo cards (`ResidenceCard`), with price and availability up front, and location and room type chips (kept in the address, e.g. `?location=Aburi&room_type=2+bedroom`) |
-| `/residences/:id` | One room type: large photo and key facts, with a card that stays in view holding rent and fees (logged in only), availability, **Book now** and **Enquire** (fills in the footer contact form) |
+| `/` home (`frontend/src/landing/`) | Hero (the building photo shown clearly, no overlay; headline, button and what's free now on one dark glass panel), then **one glass sheet** with dividers: up to 2 buildings (`BuildingFeature`), who we are, and the map. Then the contact form and a one-row footer |
+| `/residences` | "Our apartments": each building as a `BuildingFeature`. Location and room type chips only when there is more than one building to choose from (kept in the address, e.g. `?location=Aburi&room_type=2+bedroom`) |
+| `/residences/:id` | One apartment type: name and building, large photo, a card that stays in view with rent (logged in only), availability, **Book now** and **Ask about this apartment** (fills in the contact form), and the building's other apartments |
+| anything else | "We can't find that page", with a way to the apartments |
 | `/book/:id` | Booking a room type (tenants only): summary and the Mobile Money form (number, network, "Pay GH₵ 300") |
 | *(booking steps)* | `BookingSteps` shows Details → Pay → Confirmed on `/book/:id` and `/bookings/:id` |
 | `/bookings/:id` | One booking: "Approve the prompt on your phone" while waiting, then confirmed or failed with what to do next |
@@ -108,10 +111,15 @@ Two columns: form on the left, apartment photo on the right (photo hidden on pho
 | `/bills/:id/pay` | Pay one bill by Mobile Money; locked with a reason if it can't be paid yet |
 | `/bookings` | A tenant's bookings |
 
-Menu links to home page sections use `/#section` so they work from any page. **All copy, photos, facilities, locations and contact details are in `frontend/src/landing/content.ts`**; buildings, prices and availability come live from the admin inventory.
+- **`BuildingFeature`** (`frontend/src/residences/BuildingFeature.tsx`): one large photo with the building's name, area and a full-width row per apartment type beside it. The photo changes side from one building to the next. Use this rather than a grid of identical cards.
+- **`ContactSection`**: the form is on its own panel at the end of every public page. Everything that leads there calls `goToContact()` or links to `#contact`, so focus moves with it.
+- **Every page** calls `usePageTitle()` and starts with `SkipLink`.
+- **Say only what we know.** No icon-and-slogan cards, stock photos posing as ours, or sections that repeat a call to action. Visitors read "apartment", not "residence".
+
+Menu links to home page sections use `/#section` so they work from any page. **All copy, photos, locations and contact details are in `frontend/src/landing/content.ts`**; buildings, prices and availability come live from the admin inventory.
 
 ### Admin area
-Every admin page sits in `AdminLayout` (`frontend/src/admin/AdminLayout.tsx`): a sidebar with icons on wide screens, a bar with a row of sections on phones. Add new admin sections to its `SECTIONS` list. `/admin` is the dashboard: stat cards, money collected per month, bookings by stage, recent tenants and recent activity. The sidebar has a **dark/light toggle**; the admin area starts dark. `/admin/allocations` (queue) links to one page per booking, `/admin/allocations/:id`, which says what saving will do before it's saved. Anything blocking an allocation is shown instead of the form, with what to do about it.
+Every admin page sits in `AdminLayout` (`frontend/src/admin/AdminLayout.tsx`): a sidebar with icons on wide screens, a bar with a row of sections on phones. Add new admin sections to its `SECTIONS` list. `/admin` is the dashboard: stat cards, money collected per month, bookings by stage, recent tenants and recent activity. The sidebar has a **dark/light toggle**; the admin area starts dark. `/admin/enquiries` lists contact form messages with buttons to email or call back. While tenant accounts are off (`frontend/src/features.ts`), the sidebar shows only Enquiries and Buildings. `/admin/allocations` (queue) links to one page per booking, `/admin/allocations/:id`, which says what saving will do before it's saved. Anything blocking an allocation is shown instead of the form, with what to do about it.
 
 ### Photos and galleries (#38)
 Room and building photos are the admin's own uploads (`/admin/buildings/:id/photos`), served from `/api/photos/{id}/thumb.jpg` (640 px, for cards) and `large.jpg` (1600 px, for room pages); use `coverFor()` and `photoUrl()` from `frontend/src/residences/data.ts`, which fall back to the stock photo when there are none. A room page shows `<RoomGallery>`: the big photo in a `photoPop` frame, and below it, when there are several, a row of small thumbnails (buttons, 44 px tall or more, the current one outlined in `primary`). Photos people uploaded get descriptive alt text ("2 bedroom at Manny Building, photo 1 of 3"); stock and thumbnail images stay `alt=""`.

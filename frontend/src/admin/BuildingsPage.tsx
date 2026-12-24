@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { features } from "../features";
 import { ApiError, apiFetch } from "../api";
 import { Banner, Button, Card, Reveal, StatusPill } from "../components";
 import { formatCedis } from "../format";
@@ -28,10 +29,11 @@ function BuildingCard({ building, onDeleted }: { building: Building; onDeleted: 
         <div>
           <h2 id={`b-${building.id}`}>{building.name}</h2>
           <p className="muted building-meta">
-            {building.location} · Sanitation {formatCedis(building.sanitation_fee)}/mo
+            {building.location}
+            {features.tenantAccounts && ` · Sanitation ${formatCedis(building.sanitation_fee)}/mo`}
           </p>
         </div>
-        {!building.listed && <StatusPill status="inactive" label="Hidden from tenants" />}
+        {!building.listed && <StatusPill status="inactive" label="Hidden from the website" />}
       </div>
       <ul className="room-list" aria-label={`Room types in ${building.name}`}>
         {building.room_types.map((rt) => (
@@ -108,7 +110,7 @@ export function BuildingsPage() {
       {buildings?.length === 0 && (
         <Card as="section" className="empty-state">
           <h2>No buildings yet</h2>
-          <p className="muted">Add your first building and the room types it offers. Tenants will see them once listings go live.</p>
+          <p className="muted">Add your first building and the room types it offers. They appear on the website as soon as you save.</p>
         </Card>
       )}
       <div className="building-grid">

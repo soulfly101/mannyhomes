@@ -91,7 +91,7 @@ export function AuthField({ label, hint, error, revealable, delayClass, id, type
             aria-invalid={error ? true : undefined}
             aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
             className={cn(
-              "w-full rounded-md bg-transparent p-4 text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none",
+              "w-full rounded-md bg-transparent p-4 text-base text-foreground placeholder:text-muted-foreground focus:outline-none",
               revealable && "pr-12",
             )}
           />
@@ -100,7 +100,7 @@ export function AuthField({ label, hint, error, revealable, delayClass, id, type
               type="button"
               onClick={() => setShown((s) => !s)}
               aria-label={shown ? "Hide password" : "Show password"}
-              className="absolute inset-y-0 right-3 flex items-center text-muted-foreground hover:text-foreground"
+              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-muted-foreground hover:text-foreground"
             >
               {shown ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
             </button>
@@ -133,7 +133,7 @@ export const SubmitButton = ({ busy, children, delayClass }: { busy?: boolean; c
     aria-busy={busy || undefined}
     disabled={busy}
     className={cn(
-      "animate-element w-full rounded-full bg-primary py-4 font-semibold tracking-wide text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-progress disabled:opacity-80",
+      "animate-element w-full rounded-full bg-primary py-4 font-semibold text-primary-foreground transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-progress disabled:opacity-80",
       delayClass,
     )}
   >
@@ -192,9 +192,11 @@ export function AuthSplitLayout({
   testimonials?: Testimonial[];
 }) {
   const form = (
-    <GlassPanel strong className="w-full max-w-md p-6 sm:p-8">
-      {children}
-    </GlassPanel>
+    <main className="w-full max-w-md">
+      <GlassPanel strong className="p-6 sm:p-8">
+        {children}
+      </GlassPanel>
+    </main>
   );
   if (!heroImageSrc) {
     return <div className="flex min-h-[100dvh] w-full items-center justify-center bg-background p-4 font-geist text-foreground sm:p-8">{form}</div>;
@@ -239,7 +241,7 @@ export const SignInPage = ({
   <AuthSplitLayout heroImageSrc={heroImageSrc} testimonials={testimonials}>
     <div className="flex flex-col gap-6">
       {brand && <div className="animate-element">{brand}</div>}
-      <h1 className="animate-element animate-delay-100 text-5xl font-bold tracking-tight leading-[1.05] md:text-6xl">{title}</h1>
+      <h1 className="animate-element animate-delay-100 text-3xl font-bold leading-tight tracking-tight md:text-4xl">{title}</h1>
       <p className="animate-element animate-delay-200 text-muted-foreground">{description}</p>
 
       {error && <FormError>{error}</FormError>}
@@ -274,9 +276,11 @@ export const SignInPage = ({
 
       {onGoogleSignIn && <GoogleButton onClick={onGoogleSignIn} delayClass="animate-delay-700" />}
 
-      <p className="animate-element animate-delay-900 text-center text-sm text-muted-foreground">
-        New here? <TextLink onClick={onCreateAccount}>Create an account</TextLink>
-      </p>
+      {onCreateAccount && (
+        <p className="animate-element animate-delay-900 text-center text-sm text-muted-foreground">
+          New here? <TextLink onClick={onCreateAccount}>Create an account</TextLink>
+        </p>
+      )}
     </div>
   </AuthSplitLayout>
 );

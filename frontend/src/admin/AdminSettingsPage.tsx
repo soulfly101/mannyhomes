@@ -88,7 +88,7 @@ export function AdminSettingsPage() {
                 <input type="checkbox" checked={freeze} onChange={(e) => setFreeze(e.target.checked)} className="mt-0.5 h-5 w-5 accent-primary" />
                 <span>
                   <span className="font-semibold">Freeze new repair tickets until cleared</span>
-                  <span className="mt-1 block text-muted-foreground">This starts working when repair tickets are added to the app. It covers overdue sanitation bills and unpaid late fees.</span>
+                  <span className="mt-1 block text-muted-foreground">Tenants can't send new repair reports until overdue sanitation bills and late fees are paid.</span>
                 </span>
               </label>
             </>

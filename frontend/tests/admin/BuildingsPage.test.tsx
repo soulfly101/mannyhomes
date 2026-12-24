@@ -32,7 +32,7 @@ test("lists buildings with prices and availability", async () => {
   expect(within(manny).getByRole("link", { name: "Photos" })).toHaveAttribute("href", "/admin/buildings/b1/photos");
 
   const hidden = screen.getByRole("article", { name: "Apartment B" });
-  expect(within(hidden).getByText("Hidden from tenants")).toBeInTheDocument();
+  expect(within(hidden).getByText("Hidden from the website")).toBeInTheDocument();
   expect(screen.getByText("2 buildings · 4 rooms available")).toBeInTheDocument();
 });
 

@@ -26,7 +26,7 @@
   --success: #2f6b4f;
   --warning: #8a5a12;
   --border: #eadfd2;
-  --input: #dccfbf;
+  --input: #8f8072;
   --ring: #b84e28;
   /* Solid layer over photos so white text stays readable (never a gradient). */
   --overlay: rgba(32, 22, 16, 0.5);
@@ -68,7 +68,7 @@
     --success: #7cc9a3;
     --warning: #e6b866;
     --border: #3a2f27;
-    --input: #4a3d33;
+    --input: #857363;
     --ring: #f0915f;
     --overlay: rgba(12, 8, 6, 0.55);
     --chart-1: #d4703a;
@@ -105,7 +105,7 @@
   --success: #7cc9a3;
   --warning: #e6b866;
   --border: #3a2f27;
-  --input: #4a3d33;
+  --input: #857363;
   --ring: #f0915f;
   --overlay: rgba(12, 8, 6, 0.55);
   --chart-1: #d4703a;
@@ -198,8 +198,8 @@
     transition-delay: var(--reveal-delay, 0ms);
   }
   .reveal[data-visible="false"] { opacity: 0; }
-  .reveal-left[data-visible="false"] { translate: -72px 0; }
-  .reveal-right[data-visible="false"] { translate: 72px 0; }
+  .reveal-left[data-visible="false"] { translate: -40px 0; }
+  .reveal-right[data-visible="false"] { translate: 40px 0; }
   .reveal-up[data-visible="false"] { translate: 0 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -207,6 +207,18 @@
     opacity: 1;
     translate: none;
     transition: none;
+  }
+}
+
+/* Location map: zoom buttons big enough for a thumb, and calmer tiles in dark mode. */
+.leaflet-container .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+}
+@media (prefers-color-scheme: dark) {
+  .leaflet-tile-pane {
+    filter: brightness(0.75) saturate(0.7);
   }
 }
 
@@ -330,6 +342,10 @@
     --glass-border: rgba(255, 255, 255, 0.12);
     --glass-gloss: rgba(255, 255, 255, 0.08);
     color: #ffffff;
+  }
+  /* The site menu bar is nearly solid, so it stays dark over light pages instead of turning grey. */
+  .glass-rail.glass-ink {
+    --glass-surface: rgba(26, 21, 18, 0.88);
   }
   .glass-stage :is(.glass-panel, .glass-rail, .glass-chip) {
     --glass-surface: var(--glass-surface-strong);

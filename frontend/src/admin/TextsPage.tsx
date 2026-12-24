@@ -129,7 +129,7 @@ function Compose({ data, onSent }: { data: Overview; onSent: () => void }) {
               onChange={(e) => (setText(e.target.value), setConfirming(false))}
               aria-describedby="sms-count"
               placeholder={`e.g. Merry Christmas, ${PLACEHOLDER}! From all of us at Altheo Homes.`}
-              className="block w-full resize-y rounded-md bg-transparent p-4 text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
+              className="block w-full resize-y rounded-md bg-transparent p-4 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
             />
           </InputWrapper>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
