@@ -18,7 +18,33 @@ export type Residence = {
   location: string;
   /** Uploaded photo ids, the room type's first and then its building's. */
   photos: string[];
+  /** The building's own description and first photo, when known (from the full list). */
+  buildingDescription?: string | null;
+  buildingPhoto?: string;
 };
+
+/** A building with the apartments in it, in the order they were listed. */
+export type BuildingGroup = {
+  key: string;
+  name: string;
+  location: string;
+  description: string | null;
+  photo?: string;
+  rooms: Residence[];
+  available: number;
+};
+
+export function groupByBuilding(residences: Residence[]): BuildingGroup[] {
+  const groups = new Map<string, BuildingGroup>();
+  for (const r of residences) {
+    const key = `${r.building}|${r.location}`;
+    const g = groups.get(key) ?? { key, name: r.building, location: r.location, description: r.buildingDescription ?? null, photo: r.buildingPhoto, rooms: [], available: 0 };
+    g.rooms.push(r);
+    g.available += r.quantity;
+    groups.set(key, g);
+  }
+  return [...groups.values()];
+}
 
 /** Where an uploaded photo is served: "thumb" (640 px) for cards, "large" (1600 px) for room pages. */
 export const photoUrl = (id: string, size: "thumb" | "large" = "large") => `/api/photos/${encodeURIComponent(id)}/${size}.jpg`;
@@ -43,6 +69,8 @@ export const toResidences = (d: ListingsResponse): Residence[] =>
       building: b.name,
       location: b.location,
       photos: rt.photos ?? [],
+      buildingDescription: b.description,
+      buildingPhoto: b.photos?.[0],
     })),
   );
 
@@ -59,7 +87,7 @@ export const fromRoomListing = ({ room, building }: RoomListing): Residence => (
   photos: room.photos ?? [],
 });
 
-/** Every listed room type (for the contact form's "Residence of interest" and the landing preview). */
+/** Every listed room type (for the contact form's "Apartment" list and the landing preview). */
 export function useAllResidences() {
   const [residences, setResidences] = useState<Residence[] | null>(null);
   useEffect(() => {
@@ -94,7 +122,7 @@ export function useRoom(id: string | undefined): RoomState {
       .catch((e) => {
         if (!current) return;
         if (e instanceof ApiError && e.status === 404) setState({ status: "not-found" });
-        else setState({ status: "error", message: e instanceof ApiError ? e.message : "Couldn't load this residence. Try again." });
+        else setState({ status: "error", message: e instanceof ApiError ? e.message : "Couldn't load this apartment. Try again." });
       });
     return () => {
       current = false;

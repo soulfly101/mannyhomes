@@ -19,15 +19,14 @@ test("visitors see the room without its price, and Book now sends them to sign u
   mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: listings(false) }, "GET /api/listings/rooms/r2": { body: roomListing(false) } });
   renderDetails();
   expect(await screen.findByRole("heading", { level: 1, name: "2 bedroom" })).toBeInTheDocument();
-  expect(screen.getByText("Manny Building · Oyarifa")).toBeInTheDocument();
+  expect(screen.getByText("Manny Building, Oyarifa")).toBeInTheDocument();
   expect(screen.getByText("Bright corner flat.")).toBeInTheDocument();
-  expect(within(screen.getByRole("list", { name: "Key facts" })).getByText("Oyarifa")).toBeInTheDocument();
   expect(within(screen.getByRole("complementary", { name: "Price and booking" })).getByRole("link", { name: "Book now" })).toBeInTheDocument();
   expect(screen.getByText("Log in to see the price")).toBeInTheDocument();
   expect(screen.queryByText("Booking deposit")).not.toBeInTheDocument();
   expect(screen.getByText("2 available")).toHaveAttribute("data-tone", "success");
   expect(screen.getByRole("link", { name: "Book now" })).toHaveAttribute("href", "/register?next=%2Fresidences%2Fr2");
-  expect(screen.getByRole("link", { name: /All residences/ })).toHaveAttribute("href", "/residences");
+  expect(screen.getByRole("link", { name: /All apartments/ })).toHaveAttribute("href", "/residences");
 });
 
 test("tenants see rent and sanitation, and Book now opens the booking page", async () => {
@@ -44,7 +43,7 @@ test("admins can look but don't get a Book now button", async () => {
   renderDetails();
   await screen.findByText("GH₵ 2,000 / month");
   expect(screen.queryByRole("link", { name: "Book now" })).not.toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Enquire" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Ask about this apartment" })).toBeInTheDocument();
 });
 
 test("fully booked rooms can't be booked, only enquired about", async () => {
@@ -55,13 +54,13 @@ test("fully booked rooms can't be booked, only enquired about", async () => {
   expect(screen.getByText(/Fully booked right now/)).toBeInTheDocument();
 });
 
-test("Enquire fills in the contact form on the same page", async () => {
+test("Ask about this apartment fills in the contact form on the same page", async () => {
   mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: listings(false) }, "GET /api/listings/rooms/r2": { body: roomListing(false) } });
   renderDetails();
   await screen.findByRole("heading", { level: 1, name: "2 bedroom" });
-  await waitFor(() => expect(screen.getByLabelText("Residence of interest")).toHaveTextContent("2 bedroom"));
-  await userEvent.click(screen.getByRole("button", { name: "Enquire" }));
-  await waitFor(() => expect(screen.getByLabelText("Residence of interest")).toHaveValue("r2"));
+  await waitFor(() => expect(screen.getByLabelText("Apartment")).toHaveTextContent("2 bedroom"));
+  await userEvent.click(screen.getByRole("button", { name: "Ask about this apartment" }));
+  await waitFor(() => expect(screen.getByLabelText("Apartment")).toHaveValue("r2"));
   expect(screen.getByLabelText(/Message/)).toHaveValue("I'm interested in a 2 bedroom at Manny Building, Oyarifa.");
   expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
 });
@@ -69,8 +68,8 @@ test("Enquire fills in the contact form on the same page", async () => {
 test("an unknown or unlisted room says it isn't available", async () => {
   mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: listings(false) }, "GET /api/listings/rooms/gone": { status: 404, body: { detail: "That residence isn't available." } } });
   renderDetails("gone");
-  expect(await screen.findByRole("heading", { level: 1, name: "This residence isn't available" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "See all residences" })).toHaveAttribute("href", "/residences");
+  expect(await screen.findByRole("heading", { level: 1, name: "This apartment isn't available" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "See all apartments" })).toHaveAttribute("href", "/residences");
 });
 
 test("other loading problems are shown", async () => {
@@ -117,4 +116,11 @@ test("one photo needs no small ones, and with none the stock photo is shown", as
   await screen.findByRole("heading", { level: 1, name: "2 bedroom" });
   expect(container.querySelector('img[src^="/photos/"]')).not.toBeNull();
   expect(container.querySelector('img[src^="/api/photos/"]')).toBeNull();
+});
+
+test("lists the building's other apartments", async () => {
+  mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: listings(false) }, "GET /api/listings/rooms/r2": { body: roomListing(false) } });
+  renderDetails();
+  const others = within(await screen.findByRole("list", { name: "Also at Manny Building" })).getAllByRole("link");
+  expect(others.map((l) => l.getAttribute("href"))).toEqual(["/residences/r1"]);
 });

@@ -51,8 +51,8 @@ test("photos pop out on hover, and only move when the device allows motion", () 
 });
 
 test("scroll reveal uses translate, comes in from the sides, and is off for reduced motion", () => {
-  expect(globals).toMatch(/\.reveal-left\[data-visible="false"\] \{ translate: -72px 0; \}/);
-  expect(globals).toMatch(/\.reveal-right\[data-visible="false"\] \{ translate: 72px 0; \}/);
+  expect(globals).toMatch(/\.reveal-left\[data-visible="false"\] \{ translate: -40px 0; \}/);
+  expect(globals).toMatch(/\.reveal-right\[data-visible="false"\] \{ translate: 40px 0; \}/);
   const reduced = globals.slice(globals.indexOf(".reveal, .reveal[data-visible"));
   expect(reduced).toMatch(/opacity: 1;\s*translate: none;\s*transition: none;/);
 });

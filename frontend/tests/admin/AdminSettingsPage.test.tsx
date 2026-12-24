@@ -34,7 +34,7 @@ test("switching on and saving a late fee", async () => {
   expect(screen.getByText(/Penalties are on: a GH₵ 20 late fee each overdue month\. Late fees apply to bills due from 7 Nov 2026\./)).toBeInTheDocument();
 });
 
-test("the ticket freeze can be chosen, and says when it starts working", async () => {
+test("the ticket freeze can be chosen, and says what it does", async () => {
   const frozen = { ...on, late_fee: 0, freeze_tickets: true };
   const { calls } = mockApi({ ...base, [`GET ${URL}`]: { body: on }, [`PUT ${URL}`]: { body: frozen } });
   page();
@@ -42,7 +42,7 @@ test("the ticket freeze can be chosen, and says when it starts working", async (
   expect(screen.getByLabelText("Late fee (GH₵)")).toHaveValue("20");
   await userEvent.clear(screen.getByLabelText("Late fee (GH₵)"));
   await userEvent.click(screen.getByRole("checkbox", { name: /Freeze new repair tickets until cleared/ }));
-  expect(screen.getByText(/starts working when repair tickets are added/)).toBeInTheDocument();
+  expect(screen.getByText(/new repair reports until overdue/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: "Save settings" }));
   expect(await screen.findByText(/Penalties are on: no new repair tickets until cleared\./)).toBeInTheDocument();
   expect(calls.find((c) => c.key === `PUT ${URL}`)!.body).toEqual({ enabled: true, late_fee: 0, freeze_tickets: true });

@@ -242,7 +242,7 @@ describe("dark and light", () => {
     await screen.findByRole("button", { name: "Switch to light mode" });
     unmount();
     renderApp("/residences");
-    await screen.findByRole("heading", { level: 1, name: "Available apartments" });
+    await screen.findByRole("heading", { level: 1, name: "Our apartments" });
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 

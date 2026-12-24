@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { Building2, ExternalLink, MessageSquare, FileSignature, Inbox, KeyRound, LayoutDashboard, Moon, PenLine, Send, Settings, Sun, Users, Wrench, type LucideIcon } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { UserInitials } from "../components/UserInitials";
@@ -7,6 +7,7 @@ import { useUnread } from "../chat/chat";
 import { CountBadge } from "@/components/ui/count-badge";
 import { GlassScene } from "@/components/ui/glass-scene";
 import { cn } from "@/lib/utils";
+import { usePageTitle } from "@/lib/title";
 import { features } from "../features";
 import { BRAND } from "../landing/content";
 import { useScenePhoto } from "../residences/scenePhoto";
@@ -69,6 +70,8 @@ export function AdminLayout() {
   const { theme, toggle } = useAdminTheme();
   const unread = useUnread(features.tenantAccounts ? "/api/admin/chat/unread" : null);
   const photo = useScenePhoto();
+  const { pathname } = useLocation();
+  usePageTitle(SECTIONS.find((s) => s.to !== "/admin" && pathname.startsWith(s.to))?.label ?? "Dashboard");
 
   const onLogout = async () => {
     setBusy(true);

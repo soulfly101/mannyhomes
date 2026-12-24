@@ -50,7 +50,7 @@ export function EnquiriesPage() {
               </p>
               <p className="mt-3 whitespace-pre-wrap break-words">{q.message}</p>
               <div className="mt-4 flex flex-wrap gap-3">
-                <a href={`mailto:${q.email}`} className={buttonClass}>
+                <a href={`mailto:${q.email}`} className={`${buttonClass} max-w-full break-all`}>
                   Email {q.email}
                 </a>
                 {q.phone && (

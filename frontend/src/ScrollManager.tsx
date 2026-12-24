@@ -6,14 +6,15 @@ const SETTLE_MS = 1500;
 const CHECK_MS = 100;
 
 /**
- * New pages start at the top; links like "/#facilities" scroll to that section.
+ * New pages start at the top; links like "/#about" scroll to that section, every time they are
+ * pressed, and move keyboard and screen reader focus to its heading.
  * On the same page it scrolls smoothly. Coming from another page it jumps straight there, and because
  * content above the section (e.g. the residences preview) can load a moment later and push it down,
  * it keeps re-aiming for a short while, unless the person starts scrolling themselves.
  * Uses timers rather than animation frames so it also works while the tab is in the background.
  */
 export function ScrollManager() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
@@ -25,12 +26,20 @@ export function ScrollManager() {
     }
     const target = () => document.getElementById(decodeURIComponent(hash.slice(1)));
     const aim = (behavior: ScrollBehavior) => target()?.scrollIntoView?.({ behavior, block: "start" });
+    const focusHeading = () => {
+      const heading = document.getElementById(target()?.getAttribute("aria-labelledby") ?? "");
+      if (!heading) return;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    };
     if (samePage) {
       aim("smooth");
+      focusHeading();
       return;
     }
 
     aim("instant");
+    focusHeading();
     let lastTop: number | null = null;
     const check = window.setInterval(() => {
       const top = target()?.getBoundingClientRect().top;
@@ -48,6 +57,6 @@ export function ScrollManager() {
       window.clearTimeout(timer);
       events.forEach((e) => window.removeEventListener(e, stop));
     };
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
   return null;
 }

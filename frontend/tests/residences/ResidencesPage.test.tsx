@@ -8,34 +8,34 @@ import { listings } from "../landing/fixtures";
 const renderPage = (path = "/residences") =>
   renderAt(path, <Route path="/residences" element={<ResidencesPage />} />);
 
-const list = () => within(screen.getByRole("list", { name: "Residences" }));
-const roomLink = (name: string) => list().getByRole("link", { name: new RegExp(`^${name}`) });
+const roomLink = (name: string) => screen.getByRole("link", { name: new RegExp(`^${name}`) });
 const listingCalls = () => (global.fetch as jest.Mock).mock.calls.map(([u]) => String(u)).filter((u) => u.startsWith("/api/listings"));
 
 test("lists every room type with its building, each linking to its own page", async () => {
   mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: listings(false) } });
   renderPage();
-  expect(await screen.findByRole("heading", { level: 2, name: "1 bedroom" })).toBeInTheDocument();
-  expect(within(roomLink("2 bedroom")).getByText("Manny Building · Oyarifa")).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 3, name: "1 bedroom" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 2, name: "Manny Building" })).toBeInTheDocument();
+  expect(within(screen.getByRole("list", { name: "Apartments at Manny Building" })).getAllByRole("link")).toHaveLength(2);
   expect(roomLink("2 bedroom")).toHaveAttribute("href", "/residences/r2");
   expect(roomLink("3 bedroom")).toHaveAttribute("href", "/residences/r3");
   expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
 });
 
-test("each card shows its room's cover photo, or the stock photo until there is one", async () => {
-  const data = listings(false);
-  data.buildings[0].room_types[1].photos = ["cover2", "more"];
-  mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: data } });
+test("with one building there is nothing to filter", async () => {
+  const one = listings(false);
+  one.buildings.pop();
+  one.filters = { locations: ["Oyarifa"], room_types: ["1 bedroom", "2 bedroom"] };
+  mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: one } });
   renderPage();
-  await screen.findByRole("heading", { level: 2, name: "2 bedroom" });
-  expect(roomLink("2 bedroom").querySelector("img")).toHaveAttribute("src", "/api/photos/cover2/thumb.jpg");
-  expect(roomLink("1 bedroom").querySelector("img")?.getAttribute("src")).toMatch(/^\/photos\//);
+  await screen.findByRole("heading", { level: 3, name: "2 bedroom" });
+  expect(screen.queryByRole("group", { name: "Choose a room type" })).not.toBeInTheDocument();
 });
 
 test("visitors see availability but no prices, with a way to log in", async () => {
   mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: listings(false) } });
   renderPage();
-  await screen.findByRole("heading", { level: 2, name: "2 bedroom" });
+  await screen.findByRole("heading", { level: 3, name: "2 bedroom" });
   expect(within(roomLink("2 bedroom")).getByText("2 available")).toHaveAttribute("data-tone", "success");
   expect(within(roomLink("3 bedroom")).getByText("Fully booked")).toHaveAttribute("data-tone", "danger");
   expect(screen.queryByText(/GH₵/)).not.toBeInTheDocument();
@@ -46,7 +46,7 @@ test("visitors see availability but no prices, with a way to log in", async () =
 test("logged-in users see the rent on each room", async () => {
   mockApi({ "GET /api/auth/me": { body: AMA }, ...googleOff, "GET /api/listings": { body: listings(true) } });
   renderPage();
-  await screen.findByRole("heading", { level: 2, name: "2 bedroom" });
+  await screen.findByRole("heading", { level: 3, name: "2 bedroom" });
   expect(within(roomLink("2 bedroom")).getByText("GH₵ 2,000 / month")).toBeInTheDocument();
   expect(screen.queryByText("to see prices.")).not.toBeInTheDocument();
 });
@@ -54,7 +54,7 @@ test("logged-in users see the rent on each room", async () => {
 test("location chips filter through the server and are kept in the address", async () => {
   mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: listings(false) } });
   renderPage();
-  await screen.findByRole("heading", { level: 2, name: "1 bedroom" });
+  await screen.findByRole("heading", { level: 3, name: "1 bedroom" });
   await userEvent.click(screen.getByRole("button", { name: "Aburi" }));
   expect(screen.getByRole("button", { name: "Aburi" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByTestId("location")).toHaveTextContent("/residences?location=Aburi");
@@ -81,10 +81,10 @@ test("filters that match nothing say so", async () => {
   expect(await screen.findByText(/Nothing matches those filters/)).toBeInTheDocument();
 });
 
-test("visitors are told how to see prices on each card", async () => {
+test("visitors are told how to see prices on each apartment", async () => {
   mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: listings(false) } });
   renderPage();
-  await screen.findByRole("heading", { level: 2, name: "2 bedroom" });
+  await screen.findByRole("heading", { level: 3, name: "2 bedroom" });
   expect(within(roomLink("2 bedroom")).getByText("Log in for the price")).toBeInTheDocument();
 });
 
@@ -114,23 +114,23 @@ test("a slow answer for an older location can't overwrite a newer one", async ()
   }) as unknown as typeof fetch;
 
   renderPage();
-  await screen.findByRole("heading", { level: 2, name: "3 bedroom" });
+  await screen.findByRole("heading", { level: 3, name: "3 bedroom" });
   await userEvent.click(screen.getByRole("button", { name: "Aburi" }));
   await userEvent.click(screen.getByRole("button", { name: "Oyarifa" }));
-  await waitFor(() => expect(screen.queryByRole("heading", { level: 2, name: "3 bedroom" })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.queryByRole("heading", { level: 3, name: "3 bedroom" })).not.toBeInTheDocument());
   releaseAburi();
   await waitFor(() => expect(aburiRead).toBe(true));
   await act(async () => {
     await new Promise((r) => setTimeout(r, 20));
   });
-  expect(screen.queryByRole("heading", { level: 2, name: "3 bedroom" })).not.toBeInTheDocument();
-  expect(screen.getByRole("heading", { level: 2, name: "2 bedroom" })).toBeInTheDocument();
+  expect(screen.queryByRole("heading", { level: 3, name: "3 bedroom" })).not.toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 3, name: "2 bedroom" })).toBeInTheDocument();
 });
 
 test("explains when nothing is listed or loading fails", async () => {
   mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: { buildings: [], filters: { locations: [], room_types: [] }, prices_visible: false } } });
   const { unmount } = renderPage();
-  expect(await screen.findByText(/No residences are listed yet/)).toBeInTheDocument();
+  expect(await screen.findByText(/No apartments are listed yet/)).toBeInTheDocument();
   unmount();
   mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { status: 500, body: { detail: "Something broke." } } });
   renderPage();
@@ -152,6 +152,6 @@ test("location chips pop out on hover only when the device allows motion", async
 test("the page title is the page's main heading", async () => {
   mockApi({ ...loggedOut, ...googleOff, "GET /api/listings": { body: listings(false) } });
   renderPage();
-  expect(screen.getByRole("heading", { level: 1, name: "Available apartments" })).toBeInTheDocument();
-  await screen.findByRole("heading", { level: 2, name: "1 bedroom" });
+  expect(screen.getByRole("heading", { level: 1, name: "Our apartments" })).toBeInTheDocument();
+  await screen.findByRole("heading", { level: 3, name: "1 bedroom" });
 });

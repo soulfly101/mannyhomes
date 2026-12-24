@@ -35,7 +35,7 @@ test("visitors are invited to get in touch, not to log in, sign up or book", asy
   mockApi(visitor);
   open("/");
   expect(await screen.findByRole("link", { name: "Contact us" })).toHaveAttribute("href", "/#contact");
-  await screen.findByRole("list", { name: "Featured residences" });
+  await screen.findByRole("list", { name: "Apartments at Manny Building" });
   expect(screen.queryByRole("link", { name: /log in|sign up|book now|my bookings/i })).not.toBeInTheDocument();
   expect(document.body).not.toHaveTextContent(/MoMo|Mobile Money/);
   expect(document.getElementById("about")).not.toBeNull();
@@ -44,7 +44,7 @@ test("visitors are invited to get in touch, not to log in, sign up or book", asy
 test("no placeholder phone number or email is shown", async () => {
   mockApi(visitor);
   const { container } = open("/");
-  await screen.findByRole("list", { name: "Featured residences" });
+  await screen.findByRole("list", { name: "Apartments at Manny Building" });
   expect(container.querySelector('a[href="tel:"], a[href="mailto:"]')).toBeNull();
   expect(document.body).not.toHaveTextContent("00 000 0000");
 });
@@ -52,7 +52,7 @@ test("no placeholder phone number or email is shown", async () => {
 test("the residences list doesn't ask visitors to log in for prices", async () => {
   mockApi(visitor);
   open("/residences");
-  await screen.findByRole("heading", { level: 2, name: "2 bedroom" });
+  await screen.findByRole("heading", { level: 3, name: "2 bedroom" });
   expect(screen.queryByText(/log in/i)).not.toBeInTheDocument();
 });
 
@@ -62,11 +62,47 @@ test("a residence offers an enquiry, which fills in the contact form", async () 
   const aside = within(await screen.findByRole("complementary", { name: "Price and booking" }));
   expect(aside.getByText("Ask us for the price")).toBeInTheDocument();
   expect(aside.queryByRole("link", { name: "Book now" })).not.toBeInTheDocument();
-  await userEvent.click(aside.getByRole("button", { name: "Enquire" }));
+  await userEvent.click(aside.getByRole("button", { name: "Ask about this apartment" }));
   await waitFor(() => expect(screen.getByLabelText("Message *")).toHaveValue("I'm interested in a 2 bedroom at Manny Building, Oyarifa."));
+  // Keyboard and screen reader users land at the form too, not on the button they pressed.
+  expect(document.getElementById("contact-title")).toHaveFocus();
 });
 
-test.each(["/register", "/onboarding", "/dashboard", "/bookings", "/book/r2", "/bills", "/repairs", "/messages", "/nowhere"])("%s goes to the home page", async (path) => {
+test("an address that doesn't exist says so, with a way on", async () => {
+  mockApi(visitor);
+  open("/nowhere");
+  expect(await screen.findByRole("heading", { level: 1, name: "We can't find that page" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "See the apartments" })).toHaveAttribute("href", "/residences");
+  expect(document.title).toBe("Page not found | Altheo Homes");
+});
+
+test("each page names its browser tab", async () => {
+  mockApi({ ...visitor, "GET /api/listings/rooms/r2": { body: roomListing(false) } });
+  const { unmount } = open("/residences");
+  await waitFor(() => expect(document.title).toBe("Our apartments | Altheo Homes"));
+  unmount();
+  open("/residences/r2");
+  await waitFor(() => expect(document.title).toBe("2 bedroom at Manny Building | Altheo Homes"));
+});
+
+test("the building form leaves out fees and deposits, and still saves", async () => {
+  const { calls } = mockApi({ ...admin, "POST /api/admin/buildings": { status: 201, body: {} }, "GET /api/admin/buildings": { body: [] } });
+  open("/admin/buildings/new");
+  expect(await screen.findByLabelText("Rent per month")).toBeInTheDocument();
+  expect(screen.queryByLabelText("Booking deposit")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Renting deposit")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText(/sanitation/i)).not.toBeInTheDocument();
+  expect(screen.getByLabelText("Show this building on the website")).toBeInTheDocument();
+  await userEvent.type(screen.getByLabelText("Building name"), "Sunny Villa");
+  await userEvent.type(screen.getByLabelText("Location"), "Oyarifa");
+  await userEvent.type(screen.getByLabelText("Room type"), "2 bedroom");
+  await userEvent.type(screen.getByLabelText("Rent per month"), "2000");
+  await userEvent.type(screen.getByLabelText("Available now"), "2");
+  await userEvent.click(screen.getByRole("button", { name: /save|add building/i }));
+  await waitFor(() => expect(calls.find((c) => c.key === "POST /api/admin/buildings")?.body).toMatchObject({ name: "Sunny Villa", sanitation_fee: 0 }));
+});
+
+test.each(["/register", "/onboarding", "/dashboard", "/bookings", "/book/r2", "/bills", "/repairs", "/messages"])("%s goes to the home page", async (path) => {
   mockApi(visitor);
   open(path);
   await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent(/^\/$/));

@@ -20,7 +20,9 @@ function page(path: string) {
   const utils = render(
     <MemoryRouter initialEntries={[path]}>
       <ScrollManager />
-      <section id="facilities">Facilities</section>
+      <section id="facilities" aria-labelledby="facilities-title">
+        <h2 id="facilities-title">Facilities</h2>
+      </section>
       <Link to="/residences">Residences</Link>
       <Link to="/#facilities">Facilities link</Link>
       <Link to="/residences?location=Aburi">Aburi</Link>
@@ -71,6 +73,18 @@ test("a section link on the same page scrolls smoothly", async () => {
   page("/");
   await user.click(document.querySelector('a[href="/#facilities"]')!);
   expect(scroll()).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
+});
+
+test("pressing the same section link again scrolls again, and focus goes to the section's heading", async () => {
+  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+  page("/");
+  const link = document.querySelector('a[href="/#facilities"]')!;
+  await user.click(link);
+  expect(document.getElementById("facilities-title")).toHaveFocus();
+  scroll().mockClear();
+  await user.click(link);
+  expect(scroll()).toHaveBeenCalledTimes(1);
+  expect(document.getElementById("facilities-title")).toHaveFocus();
 });
 
 test("new pages start at the top, but changing a filter on the same page doesn't jump", async () => {

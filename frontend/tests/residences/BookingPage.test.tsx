@@ -116,7 +116,7 @@ test("a room with no deposit set can only be enquired about, which fills in the 
   renderBooking();
   expect(await screen.findByRole("heading", { name: "Online booking isn't open for this residence yet" })).toBeInTheDocument();
   expect(screen.queryByLabelText("Mobile Money number")).not.toBeInTheDocument();
-  await waitFor(() => expect(screen.getByLabelText("Residence of interest")).toHaveTextContent("2 bedroom"));
+  await waitFor(() => expect(screen.getByLabelText("Apartment")).toHaveTextContent("2 bedroom"));
   await userEvent.click(within(screen.getByRole("status")).getByRole("button", { name: "Enquire" }));
-  await waitFor(() => expect(screen.getByLabelText("Residence of interest")).toHaveValue("r2"));
+  await waitFor(() => expect(screen.getByLabelText("Apartment")).toHaveValue("r2"));
 });

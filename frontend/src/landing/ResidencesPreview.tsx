@@ -1,33 +1,31 @@
 import { Link } from "react-router";
-import type { Residence } from "../residences/data";
-import { ResidenceCard } from "../residences/ResidenceCard";
+import { groupByBuilding, type Residence } from "../residences/data";
+import { BuildingFeature } from "../residences/BuildingFeature";
 import { RESIDENCES } from "./content";
 import { SectionHead, buttonClass, sectionClass } from "./parts";
 
-const PREVIEW_COUNT = 3;
+const PREVIEW_COUNT = 2;
 
-/** A taste of the residences on the home page (rooms that are free first), linking to the full list at /residences. */
+/** Our buildings on the home page (ones with something free first, two at most); the rest are at /residences. */
 export function ResidencesPreview({ residences }: { residences: Residence[] | null }) {
-  const shown = [...(residences ?? [])].sort((a, b) => Number(b.quantity > 0) - Number(a.quantity > 0)).slice(0, PREVIEW_COUNT);
+  const buildings = groupByBuilding(residences ?? []).sort((a, b) => Number(b.available > 0) - Number(a.available > 0));
+  const shown = buildings.slice(0, PREVIEW_COUNT);
+  const anyFree = buildings.some((b) => b.available > 0);
   return (
-    <section id="residences" aria-labelledby="residences-title" className={`${sectionClass} scroll-mt-24 py-20 md:py-28`}>
-      <SectionHead id="residences-title" eyebrow={RESIDENCES.eyebrow} title={RESIDENCES.title} lead={RESIDENCES.lead} />
-      {residences === null && <p className="mt-8 text-muted-foreground">Loading residences…</p>}
-      {residences?.length === 0 && (
-        <p className="mt-8 rounded-md border border-dashed border-border p-8 text-center text-muted-foreground">No residences are listed yet. Check back soon.</p>
-      )}
-      {shown.length > 0 && (
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Featured residences">
-          {shown.map((r, i) => (
-            <ResidenceCard key={r.id} r={r} index={i} />
-          ))}
-        </ul>
-      )}
-      <div className="mt-10">
-        <Link to="/residences" className={buttonClass}>
-          View all residences
-        </Link>
+    <section id="residences" aria-labelledby="residences-title" className={`${sectionClass} scroll-mt-24 py-14 md:py-20`}>
+      <SectionHead id="residences-title" title={anyFree ? RESIDENCES.freeTitle : RESIDENCES.title} />
+      {residences === null && <p className="mt-6 text-muted-foreground">Loading apartments…</p>}
+      {residences?.length === 0 && <p className="mt-6 text-muted-foreground">No apartments are listed yet. Send us a message and we'll tell you what's coming up.</p>}
+      <div className="mt-8 flex flex-col gap-14 md:gap-20">
+        {shown.map((g, i) => (
+          <BuildingFeature key={g.key} group={g} index={i} />
+        ))}
       </div>
+      {buildings.length > shown.length && (
+        <Link to="/residences" className={`${buttonClass} mt-10`}>
+          See all {buildings.length} buildings
+        </Link>
+      )}
     </section>
   );
 }

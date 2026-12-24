@@ -89,7 +89,7 @@ function ReportForm({ onSent }: { onSent: (t: Ticket) => void }) {
             aria-invalid={errors.description ? true : undefined}
             aria-describedby={errors.description ? "ticket-description-error" : "ticket-description-hint"}
             placeholder="What's wrong, and where in your room?"
-            className="block w-full resize-y rounded-md bg-transparent p-4 text-base text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
+            className="block w-full resize-y rounded-md bg-transparent p-4 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
         </InputWrapper>
         {errors.description ? (

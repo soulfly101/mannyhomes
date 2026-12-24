@@ -23,6 +23,7 @@ import { RequireAuth } from "./auth/RequireAuth";
 import { TopBar } from "./components";
 import { LandingPage } from "./landing/LandingPage";
 import { LoginPage } from "./pages/LoginPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { BillPayPage } from "./residences/BillPayPage";
@@ -35,11 +36,6 @@ import { ResidencesPage } from "./residences/ResidencesPage";
 import { TenantDashboardPage } from "./residences/TenantDashboardPage";
 import { ScrollManager } from "./ScrollManager";
 import { StatusPage } from "./pages/StatusPage";
-
-// These pages have their own header: the home page hero, the public site pages (SiteHeader), the admin sidebar and the two-column auth pages.
-const NO_TOP_BAR = ["/", "/login", "/register", "/onboarding"];
-const SITE_PAGES = ["/residences", "/book/", "/bookings", "/dashboard", "/agreements", "/bills", "/repairs", "/messages", "/admin"];
-const usesTopBar = (path: string) => !NO_TOP_BAR.includes(path) && !SITE_PAGES.some((p) => path.startsWith(p));
 
 /** Everything a tenant does once they have an account. Not reachable while `features.tenantAccounts` is off. */
 const tenantRoutes = (
@@ -58,6 +54,9 @@ const tenantRoutes = (
     <Route path="/onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
   </>
 );
+
+/** Old tenant links go home while tenant accounts are off. */
+const TENANT_PATHS = ["/book/*", "/agreements/*", "/bills/*", "/dashboard", "/repairs", "/messages/*", "/bookings/*", "/register", "/onboarding"];
 
 /** Admin screens for tenants, bookings and money, which go with the tenant accounts. */
 const tenantAdminRoutes = (
@@ -83,12 +82,13 @@ export function App() {
   return (
     <>
       <ScrollManager />
-      {usesTopBar(pathname) && <TopBar />}
+      {/* Every other page has its own header. */}
+      {pathname === "/status" && <TopBar />}
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/residences" element={<ResidencesPage />} />
         <Route path="/residences/:roomTypeId" element={<ResidenceDetailsPage />} />
-        {features.tenantAccounts && tenantRoutes}
+        {features.tenantAccounts ? tenantRoutes : TENANT_PATHS.map((path) => <Route key={path} path={path} element={<Navigate to="/" replace />} />)}
         <Route path="/status" element={<StatusPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route
@@ -105,7 +105,7 @@ export function App() {
           <Route path="/admin/enquiries" element={<EnquiriesPage />} />
           {features.tenantAccounts ? tenantAdminRoutes : <Route path="/admin/*" element={<Navigate to="/admin/enquiries" replace />} />}
         </Route>
-        <Route path="*" element={features.tenantAccounts ? <LandingPage /> : <Navigate to="/" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
   );

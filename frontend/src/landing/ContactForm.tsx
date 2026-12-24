@@ -9,12 +9,12 @@ type Values = { name: string; email: string; phone: string; room_type_id: string
 type Errors = Partial<Record<keyof Values, string>>;
 
 const inputClass =
-  "min-h-11 w-full border-0 border-b bg-transparent px-0 py-2.5 text-base text-foreground placeholder:text-muted-foreground/70 focus:border-foreground focus:outline-none focus:ring-0";
+  "min-h-12 w-full rounded-md border bg-card px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function Line({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-xs font-medium text-muted-foreground">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       {children}
@@ -27,6 +27,9 @@ function Line({ id, label, error, children }: { id: string; label: string; error
   );
 }
 
+/** Top to bottom, so a failed send goes to the first problem. */
+const FIELD_ORDER = ["name", "email", "phone", "message"] as const;
+
 function validate(v: Values): Errors {
   const e: Errors = {};
   if (v.name.trim().length < 2) e.name = "Enter your full name.";
@@ -38,7 +41,7 @@ function validate(v: Values): Errors {
   return e;
 }
 
-/** Footer contact form. Saves the message for the Altheo team (POST /api/contact). */
+/** The contact form. Saves the message for the Altheo team (POST /api/contact). */
 export function ContactForm({ residences, enquiry }: { residences: Residence[]; enquiry: Residence | null }) {
   const { user } = useAuth();
   const [values, setValues] = useState<Values>({ name: "", email: "", phone: "", room_type_id: "", message: "" });
@@ -51,7 +54,7 @@ export function ContactForm({ residences, enquiry }: { residences: Residence[]; 
     if (user) setValues((v) => ({ ...v, name: v.name || user.name, email: v.email || user.email, phone: v.phone || (user.phone ?? "") }));
   }, [user]);
 
-  // "Enquire" on a residence picks that room and starts the message.
+  // "Ask about this apartment" picks that one and starts the message.
   useEffect(() => {
     if (!enquiry) return;
     setValues((v) => ({
@@ -71,7 +74,11 @@ export function ContactForm({ residences, enquiry }: { residences: Residence[]; 
     const found = validate(values);
     setErrors(found);
     setBanner(null);
-    if (Object.keys(found).length) return;
+    const first = FIELD_ORDER.find((k) => found[k]);
+    if (first) {
+      document.getElementById(`contact-${first}`)?.focus();
+      return;
+    }
     setBusy(true);
     try {
       const res = await apiFetch<{ detail: string }>("/api/contact", { method: "POST", body: values });
@@ -79,7 +86,10 @@ export function ContactForm({ residences, enquiry }: { residences: Residence[]; 
       setValues((v) => ({ ...v, room_type_id: "", message: "" }));
     } catch (err) {
       if (err instanceof ApiError) {
-        setErrors(err.errors as Errors);
+        const refused = err.errors as Errors;
+        setErrors(refused);
+        const first = FIELD_ORDER.find((k) => refused[k]);
+        if (first) document.getElementById(`contact-${first}`)?.focus();
         setBanner(Object.keys(err.errors).length ? null : { tone: "error", text: err.message });
       } else {
         setBanner({ tone: "error", text: "Couldn't send your message. Try again." });
@@ -94,15 +104,15 @@ export function ContactForm({ residences, enquiry }: { residences: Residence[]; 
   return (
     <form onSubmit={onSubmit} noValidate aria-label="Contact Altheo Homes" className="grid gap-6 sm:grid-cols-2">
       <Line id="contact-name" label="Your name *" error={errors.name}>
-        <input id="contact-name" className={cn(inputClass, errors.name ? "border-destructive" : "border-input")} autoComplete="name" value={values.name} onChange={set("name")} aria-invalid={errors.name ? true : undefined} aria-describedby={described("name")} />
+        <input id="contact-name" aria-required="true" className={cn(inputClass, errors.name ? "border-destructive" : "border-input")} autoComplete="name" value={values.name} onChange={set("name")} aria-invalid={errors.name ? true : undefined} aria-describedby={described("name")} />
       </Line>
       <Line id="contact-email" label="Email address *" error={errors.email}>
-        <input id="contact-email" type="email" className={cn(inputClass, errors.email ? "border-destructive" : "border-input")} autoComplete="email" value={values.email} onChange={set("email")} aria-invalid={errors.email ? true : undefined} aria-describedby={described("email")} />
+        <input id="contact-email" aria-required="true" type="email" className={cn(inputClass, errors.email ? "border-destructive" : "border-input")} autoComplete="email" value={values.email} onChange={set("email")} aria-invalid={errors.email ? true : undefined} aria-describedby={described("email")} />
       </Line>
       <Line id="contact-phone" label="Phone number" error={errors.phone}>
         <input id="contact-phone" type="tel" inputMode="tel" className={cn(inputClass, errors.phone ? "border-destructive" : "border-input")} autoComplete="tel" placeholder="024 123 4567" value={values.phone} onChange={set("phone")} aria-invalid={errors.phone ? true : undefined} aria-describedby={described("phone")} />
       </Line>
-      <Line id="contact-room" label="Residence of interest">
+      <Line id="contact-room" label="Apartment">
         <select id="contact-room" className={cn(inputClass, "border-input")} value={values.room_type_id} onChange={set("room_type_id")}>
           <option value="">Not sure yet</option>
           {residences.map((r) => (
@@ -114,7 +124,7 @@ export function ContactForm({ residences, enquiry }: { residences: Residence[]; 
       </Line>
       <div className="sm:col-span-2">
         <Line id="contact-message" label="Message *" error={errors.message}>
-          <textarea id="contact-message" rows={3} className={cn(inputClass, "resize-y", errors.message ? "border-destructive" : "border-input")} value={values.message} onChange={set("message")} aria-invalid={errors.message ? true : undefined} aria-describedby={described("message")} />
+          <textarea id="contact-message" aria-required="true" rows={4} className={cn(inputClass, "resize-y", errors.message ? "border-destructive" : "border-input")} value={values.message} onChange={set("message")} aria-invalid={errors.message ? true : undefined} aria-describedby={described("message")} />
         </Line>
       </div>
       <div className="flex flex-col items-start gap-3 sm:col-span-2">
@@ -124,7 +134,7 @@ export function ContactForm({ residences, enquiry }: { residences: Residence[]; 
           </p>
         )}
         <button type="submit" disabled={busy} aria-busy={busy || undefined} className={cn(buttonClass, "disabled:opacity-80")}>
-          {busy ? "Sending…" : "Send a message"}
+          {busy ? "Sending…" : "Send message"}
         </button>
       </div>
     </form>

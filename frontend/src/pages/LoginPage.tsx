@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { ApiError } from "../api";
 import { useAuth } from "../auth/AuthContext";
 import { features } from "../features";
+import { usePageTitle } from "@/lib/title";
 import { safeNext } from "../auth/safeNext";
 import { SignInPage } from "@/components/ui/sign-in";
 import { AuthBrand, startGoogleSignIn } from "./AuthBrand";
@@ -16,6 +17,7 @@ const GOOGLE_ERRORS: Record<string, string> = {
 export function LoginPage() {
   // The owner's own building photo once uploaded, else the stock one (DESIGN.md → Glass).
   const photo = useScenePhoto();
+  usePageTitle("Log in");
   const { login, googleEnabled } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -53,6 +55,7 @@ export function LoginPage() {
       error={error}
       busy={busy}
       onSignIn={onSignIn}
+      title={features.tenantAccounts ? undefined : "Team log in"}
       description={features.tenantAccounts ? undefined : "For the Altheo Homes team."}
       onGoogleSignIn={features.tenantAccounts && googleEnabled ? () => startGoogleSignIn(next) : undefined}
       onCreateAccount={features.tenantAccounts ? () => navigate(`/register?next=${encodeURIComponent(next)}`) : undefined}

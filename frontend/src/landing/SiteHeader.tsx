@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Menu, X } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
@@ -73,6 +73,19 @@ function AccountLinks({ onNavigate }: { onNavigate?: () => void }) {
 /** The site menu (logo, sections, account links, phone menu). White on dark: over the hero video or on an ink bar. */
 export function SiteNav({ label = "Main", menuId = "mobile-menu" }: { label?: string; menuId?: string }) {
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  // On the company website the "Contact us" button already goes there, so the list doesn't repeat it.
+  const links = NAV_LINKS.filter((n) => features.tenantAccounts || n.href !== "#contact");
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
     <>
       <nav aria-label={label} className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
@@ -83,7 +96,7 @@ export function SiteNav({ label = "Main", menuId = "mobile-menu" }: { label?: st
           <span className="text-2xl font-bold tracking-tight">{BRAND.name}</span>
         </Link>
         <ul className="hidden items-center gap-8 lg:flex">
-          {NAV_LINKS.map((n) => (
+          {links.map((n) => (
             <li key={n.href}>
               <Link to={n.href} className={cn(navLinkClass, "text-sm font-semibold")}>
                 {n.label}
@@ -95,6 +108,7 @@ export function SiteNav({ label = "Main", menuId = "mobile-menu" }: { label?: st
           <AccountLinks />
         </div>
         <button
+          ref={toggle}
           type="button"
           className="grid h-11 w-11 place-items-center rounded-md border border-white/30 lg:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -107,7 +121,7 @@ export function SiteNav({ label = "Main", menuId = "mobile-menu" }: { label?: st
       </nav>
       {open && (
         <div id={menuId} className="glass-panel glass-ink mx-4 mb-4 flex max-h-[75dvh] flex-col gap-4 overflow-y-auto p-5 lg:hidden">
-          {NAV_LINKS.map((n) => (
+          {links.map((n) => (
             <Link key={n.href} to={n.href} onClick={() => setOpen(false)} className="flex min-h-11 items-center text-base font-medium text-white">
               {n.label}
             </Link>

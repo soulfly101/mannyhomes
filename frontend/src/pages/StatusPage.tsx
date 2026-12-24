@@ -3,6 +3,7 @@ import { checkHealth, type Status } from "../api";
 import { useAuth } from "../auth/AuthContext";
 import { Card, StatusPill, type Tone } from "../components";
 import { GlassScene } from "@/components/ui/glass-scene";
+import { usePageTitle } from "@/lib/title";
 import { useScenePhoto } from "../residences/scenePhoto";
 
 const SHOWN: Record<Status, { label: string; tone: Tone }> = {
@@ -23,6 +24,7 @@ function StatusRow({ name, status }: { name: string; status: Status }) {
 
 /** System status: whether the API and database are reachable. */
 export function StatusPage() {
+  usePageTitle("System status");
   const { user } = useAuth();
   const [api, setApi] = useState<Status>("checking");
   const [db, setDb] = useState<Status>("checking");
